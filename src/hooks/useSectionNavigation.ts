@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useState, useRef, type WheelEvent } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { useSwipeable } from "react-swipeable";
 
@@ -17,7 +17,31 @@ export function useSectionNavigation() {
       setPhase((current) => Math.max(1, Math.min(4, current + delta)));
     }
   }
-  const swipe = useSwipeable({ onSwipedDown: () => move(-1), onSwipedUp: () => move(1) });
+  function canScroll(target: EventTarget) {
+    if (!(target instanceof Element)) return false;
+    const container = target.closest(".overflow-y-auto");
+    return !!container && container.scrollTop > 0;
+  }
+  const lastWheel = useRef(-Infinity);
+  function wheel(event: WheelEvent) {
+    if (
+      detail ||
+      menuOpen ||
+      event.ctrlKey ||
+      (event.deltaY < 0 && canScroll(event.target)) ||
+      Math.abs(event.deltaY) <= Math.abs(event.deltaX)
+    )
+      return;
+    const now = performance.now();
+    const idle = now - lastWheel.current;
+    lastWheel.current = now;
+    if (idle > 180) move(Math.sign(event.deltaY));
+  }
+  const swipe = useSwipeable({
+    delta: 35,
+    onSwipedDown: ({ event }) => !canScroll(event.target!) && move(-1),
+    onSwipedUp: () => move(1),
+  });
   return {
     phase: detail ?? selected,
     setPhase,
@@ -25,6 +49,6 @@ export function useSectionNavigation() {
     menuOpen,
     setMenuOpen,
     swipe,
-    move,
+    wheel,
   };
 }

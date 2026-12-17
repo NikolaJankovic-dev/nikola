@@ -1,52 +1,25 @@
-import UseAnimations from "react-useanimations";
-import github from "react-useanimations/lib/github";
-import linkedin from "react-useanimations/lib/linkedin";
-import archive from "react-useanimations/lib/archive";
-import mail from "react-useanimations/lib/mail";
-
-export default function SocialLinks({
-  mobile = false,
-  dark = false,
-}: {
-  mobile?: boolean;
-  dark?: boolean;
-}) {
-  const links = [
-    {
-      name: "Email",
-      href: "mailto:dzoni6usb@gmail.com",
-      icon: mobile ? mail : archive,
-      size: mobile ? 56 : 48,
-    },
-    {
-      name: "LinkedIn",
-      href: "https://www.linkedin.com/in/nikola-jankovic-bbb7a9220/",
-      icon: linkedin,
-      size: 56,
-    },
-    {
-      name: "GitHub",
-      href: "https://github.com/NikolaJankovic-dev",
-      icon: github,
-      size: 56,
-    },
-  ];
+import { BsGithub, BsLinkedin, BsEnvelope } from "react-icons/bs";
+export default function SocialLinks() {
   return (
-    <div className={mobile ? "hidden items-baseline phone:flex" : "flex phone:hidden"}>
-      {links.map(({ name, href, icon, size }) => (
+    <div className="flex gap-6 text-xl">
+      {[
+        { name: "Email", href: "mailto:dzoni6usb@gmail.com", Icon: BsEnvelope },
+        {
+          name: "LinkedIn",
+          href: "https://www.linkedin.com/in/nikola-jankovic-bbb7a9220/",
+          Icon: BsLinkedin,
+        },
+        { name: "GitHub", href: "https://github.com/NikolaJankovic-dev", Icon: BsGithub },
+      ].map(({ name, href, Icon }) => (
         <a
           key={name}
-          aria-label={name}
           href={href}
+          aria-label={name}
           target="_blank"
           rel="noopener noreferrer"
+          className="text-white hover:text-solar"
         >
-          <UseAnimations
-            animation={icon}
-            size={size}
-            strokeColor={dark ? "black" : "white"}
-            fillColor={mobile ? undefined : "white"}
-          />
+          <Icon />
         </a>
       ))}
     </div>

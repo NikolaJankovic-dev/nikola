@@ -17,11 +17,8 @@
   },
   "dependencies": {
     "@emailjs/browser": "^5.0.3",
-    "@fontsource/days-one": "^5.3.1",
     "@fontsource/oxanium": "^5.3.1",
     "@fontsource/staatliches": "^5.3.1",
-    "@react-three/drei": "^10.7.9",
-    "@react-three/fiber": "^9.8.2",
     "@tanstack/react-router": "^1.171.0",
     "@tanstack/react-start": "^1.170.1",
     "@ui-sdk/core": "^0.1.0-beta.25",
@@ -32,9 +29,7 @@
     "react-dom": "^19.3.1",
     "react-icons": "^5.7.0",
     "react-swipeable": "^7.0.2",
-    "react-useanimations": "^3.1.1",
-    "tailwind-merge": "^3.7.3",
-    "three": "^0.187.0"
+    "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -43,7 +38,6 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",

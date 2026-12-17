@@ -1,125 +1,130 @@
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
+import { BsArrowLeft, BsArrowUpRight, BsList, BsX } from "react-icons/bs";
 import { motion } from "motion/react";
-import { BsArrowLeft } from "react-icons/bs";
 import { cn } from "../../lib/cn";
-import { menuTransition, sectionTransition } from "../../lib/motion";
 import SocialLinks from "./SocialLinks";
 
-const links = [
-  { title: "HOME", to: "/", phase: 1 },
-  { title: "PROJECTS", to: "/projects", phase: 2 },
-  { title: "ABOUT ME", to: "/aboutme", phase: 3 },
-  { title: "CONTACT", to: "/", phase: 4 },
-] as const;
 type Props = {
   page: boolean;
+  phase: number;
   open: boolean;
   setOpen: (open: boolean) => void;
   setPhase: (phase: number) => void;
 };
-
-export default function Navbar({ page, open, setOpen, setPhase }: Props) {
+export default function Navbar({ page, phase, open, setOpen, setPhase }: Props) {
   const navigate = useNavigate();
-  const [pastHero, setPastHero] = useState(false);
-  const timer = useRef<number>(undefined);
-  const dark = page && pastHero && !open;
+  const [dark, setDark] = useState(false);
   useEffect(() => {
-    const update = () => setPastHero(window.scrollY > window.innerHeight);
+    const update = () => setDark(page && window.scrollY > window.innerHeight * 0.9);
     update();
-    document.addEventListener("scroll", update);
-    return () => {
-      document.removeEventListener("scroll", update);
-      window.clearTimeout(timer.current);
-    };
+    window.addEventListener("scroll", update);
+    return () => window.removeEventListener("scroll", update);
   }, [page]);
+  useEffect(() => {
+    if (!open) return;
+    const query = window.matchMedia("(max-width: 950px)");
+    const close = () => setOpen(false);
+    function escape(event: KeyboardEvent) {
+      if (event.key === "Escape") close();
+    }
+    query.addEventListener("change", close);
+    document.addEventListener("keydown", escape);
+    return () => {
+      query.removeEventListener("change", close);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open, setOpen]);
   function back() {
-    const delay = window.scrollY + 500;
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => navigate({ to: "/" }), delay);
+    if (window.scrollY < 1) return navigate({ to: "/" });
+    document.addEventListener(
+      "scrollend",
+      () => {
+        if (window.scrollY < 1) void navigate({ to: "/" });
+      },
+      { once: true },
+    );
+    window.scrollTo({
+      top: 0,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
   }
+  const links = ["Home", "Projects", "About", "Contact"].map((name, i) => (
+    <Link
+      key={name}
+      to="/"
+      onClick={() => {
+        setOpen(false);
+        setPhase(i + 1);
+      }}
+      className={cn(
+        "flex items-center gap-1 py-2 text-inherit no-underline hover:text-solar",
+        phase === i + 1 && "text-solar!",
+      )}
+    >
+      {name}
+      {i === 3 && <BsArrowUpRight className="size-[.8em]" />}
+    </Link>
+  ));
   return (
     <>
       <header
         className={cn(
-          "fixed top-[5vh] left-1/2 z-400 flex w-[90%] -translate-x-1/2 items-baseline justify-between",
-          dark ? "text-black" : "text-foreground",
+          "fixed inset-x-[5%] top-[4dvh] z-50 flex items-center justify-between font-[Arial,sans-serif]",
+          dark ? "text-black" : "text-white",
         )}
       >
-        <h1 className="m-0 font-display text-[56px] font-thin phone:text-[46px]">
-          Nikola{" "}
-        </h1>
-        <div className="flex cursor-pointer gap-[7px] text-[32px]">
-          <SocialLinks dark={dark} />
-          <button
-            type="button"
-            aria-label="Menu"
-            aria-expanded={open}
-            onClick={() => setOpen(!open)}
-            className={cn(
-              "mt-[10px] w-20 self-start cursor-pointer overflow-hidden border-0 bg-transparent p-0 text-white transition-[width] duration-1000 ease-section",
-              dark && "text-black",
-              !open && "phone:w-[46px]",
-            )}
-          >
-            {[1, 0, -1].map((direction) => {
-              const offset = 22 * direction;
-              const angle = direction === 1 ? 45 : 135;
-              const bars =
-                direction === 0
-                  ? { scale: open ? [1, 0, 0] : [0, 0, 1] }
-                  : {
-                      y: open ? [0, offset, offset] : [offset, offset, 0],
-                      rotate: open ? [0, 0, angle] : [angle, 0, 0],
-                    };
-              return (
-                <motion.span
-                  key={direction}
-                  className="relative block h-[3px] w-full rounded-cta bg-current not-first:mt-[14px]"
-                  initial={false}
-                  animate={bars}
-                  transition={menuTransition}
-                />
-              );
-            })}
-          </button>
-        </div>
-        <button
-          type="button"
-          aria-label="Back to portfolio"
-          inert={!page || open}
-          onClick={back}
-          className={cn(
-            "fixed top-[10vh] left-0 cursor-pointer border-0 bg-transparent p-0 text-[2em] text-inherit transition-opacity duration-1000 ease-section",
-            page ? "z-2" : "-z-2 opacity-0",
-          )}
+        <Link
+          to="/"
+          aria-label="Home"
+          onClick={() => {
+            setPhase(1);
+            setOpen(false);
+          }}
+          className="text-[clamp(1.8rem,2.8vw,4rem)] leading-none font-bold tracking-[-.12em] text-inherit no-underline"
         >
-          <BsArrowLeft className="block w-[45px]" />
-        </button>
+          NJ
+        </Link>
+        {page ? (
+          <button
+            aria-label="Back to portfolio"
+            onClick={back}
+            className="flex cursor-pointer items-center gap-3 border-0 bg-transparent text-lg text-inherit hover:text-solar"
+          >
+            <BsArrowLeft />
+            Back
+          </button>
+        ) : (
+          <>
+            <nav
+              aria-label="Sections"
+              className="flex gap-[3vw] text-[clamp(.95rem,1.25vw,1.5rem)] compact:hidden"
+            >
+              {links}
+            </nav>
+            <button
+              aria-label="Menu"
+              aria-expanded={open}
+              onClick={() => setOpen(!open)}
+              className="hidden cursor-pointer border-0 bg-transparent p-0 text-4xl text-inherit compact:flex"
+            >
+              {open ? <BsX /> : <BsList />}
+            </button>
+          </>
+        )}
       </header>
       <motion.nav
         aria-label="Main"
         inert={!open}
         initial={false}
-        animate={{ y: open ? "0%" : "-100%" }}
-        transition={sectionTransition}
-        className="fixed inset-0 z-199 flex h-screen w-screen flex-col items-center justify-center bg-black bg-[url('https://wallpapersmug.com/large/d229f8/baby-yoda-2021.jpeg')] bg-size-[100vh] bg-bottom-right bg-no-repeat font-display text-[4em] phone:text-[2.5em]"
+        animate={{ opacity: open ? 1 : 0 }}
+        transition={{ duration: 0.3 }}
+        className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-4 bg-black/95 text-4xl"
       >
-        {links.map(({ title, to, phase }) => (
-          <Link
-            className="text-foreground no-underline hover:text-[#e5ff00]"
-            key={title}
-            to={to}
-            onClick={() => {
-              setOpen(false);
-              setPhase(phase);
-            }}
-          >
-            {title}
-          </Link>
-        ))}
-        <SocialLinks mobile />
+        {links}
+        <SocialLinks />
       </motion.nav>
     </>
   );

@@ -65,21 +65,16 @@ for (const mobile of [false, true]) {
       await next(phase);
       const link = home.locator(`a[href="${path}"]`);
       const image = home.locator(`[data-preview="${path}"]`);
-      const original = await image.elementHandle();
+      const original = await image.locator("img").elementHandle();
       const bounds = () =>
         image.evaluate((el) => {
           const { x, y, width, height } = el.getBoundingClientRect();
           return [x, y, width, height].map(Math.round);
         });
-      const small = [
-        width * (mobile ? 0.05 : 0.39),
-        height * 0.12,
-        width * (mobile ? 0.9 : 0.53),
-        height * (mobile ? 0.4 : 0.76),
-      ].map(Math.round);
+      const small = [0, 0, width, height];
       await expect.poll(bounds).toEqual(small);
       // Sample the actual geometry, independent of the animation library.
-      const expandedWidth = Math.round(width * (mobile ? 1 : 0.61));
+      const expandedWidth = Math.round(width * 1.34);
       async function watchZoom(target: number) {
         await image.evaluate((el, target) => {
           el.removeAttribute("data-zoom-ms");
@@ -108,10 +103,10 @@ for (const mobile of [false, true]) {
       await expect
         .poll(bounds)
         .toEqual([
-          mobile ? 0 : Math.round(width * 0.39),
-          0,
-          Math.round(width * (mobile ? 1 : 0.61)),
-          Math.round(height * (mobile ? 0.6 : 1)),
+          Math.round(-width * 0.34 * (mobile ? 0.55 : 0.78)),
+          Math.round(-height * 0.34 * (mobile ? 0.42 : 0.48)),
+          expandedWidth,
+          Math.round(height * 1.34),
         ]);
       expect(await original?.evaluate((el) => el.isConnected)).toBe(true);
       await expectZoom();
@@ -177,9 +172,10 @@ test("contact status dialog closes on Escape without changing the section", asyn
 
 test("the menu keeps the section still and navigates to Contact", async ({ page }) => {
   await page.goto("/");
+  await page.setViewportSize({ width: 390, height: 844 });
   const toggle = page.getByRole("button", { name: "Menu", exact: true });
   await toggle.click();
-  const contact = page.getByRole("link", { name: "CONTACT", exact: true });
+  const contact = page.getByRole("link", { name: "Contact", exact: true });
   await expect(contact).toBeInViewport();
   await page.mouse.wheel(0, 120);
   await expect(page.locator("[data-phase]")).toHaveAttribute("data-phase", "1");
@@ -188,4 +184,108 @@ test("the menu keeps the section still and navigates to Contact", async ({ page 
   await expect(page.locator("[name=message]")).toBeInViewport();
   await page.mouse.wheel(0, -120);
   await expect(page.locator("[data-phase]")).toHaveAttribute("data-phase", "3");
+});
+
+test("a burst of wheel events advances only one scene", async ({ page }) => {
+  await page.goto("/");
+  const home = page.locator("[data-phase]");
+  await home.evaluate((el) => {
+    for (const deltaY of [50, 37, 20, 13, 5, 1])
+      el.dispatchEvent(new WheelEvent("wheel", { bubbles: true, deltaY }));
+  });
+  await expect(home).toHaveAttribute("data-phase", "2");
+  await expect(home.locator("[data-preview] img").first()).toHaveJSProperty(
+    "complete",
+    true,
+  );
+});
+
+test("Back returns from below the project cover to the same section", async ({
+  page,
+}) => {
+  await page.goto("/projects");
+  await expect(page.locator("[data-phase]")).toHaveAttribute("data-phase", "2");
+  await page.evaluate(() => window.scrollTo(0, window.innerHeight + 100));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+  await page.getByRole("button", { name: "Back to portfolio" }).click();
+  await expect(page).toHaveURL("/");
+  await expect(page.locator("[data-phase]")).toHaveAttribute("data-phase", "2");
+});
+
+test("the same Earth moves more slowly than the foreground in both directions", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const scenes = page.locator("[data-phase] section");
+  await expect(scenes.first()).toBeInViewport();
+  const earth = page.locator("[data-earth]");
+  const original = await earth.elementHandle();
+  for (const delta of [120, -120]) {
+    const start = await earth.evaluate((el) => el.getBoundingClientRect().width);
+    await page.mouse.wheel(0, delta);
+    await expect
+      .poll(
+        () =>
+          scenes.evaluateAll(([home, projects]) => {
+            const a = home.getBoundingClientRect(),
+              b = projects.getBoundingClientRect();
+            const globe = document.querySelector("[data-earth]")!.getBoundingClientRect();
+            const planetCenter = (globe.top + globe.height / 2) / a.height;
+            const foreground = projects.querySelector("picture")!.getBoundingClientRect();
+            return (
+              a.bottom > 0.25 * a.height &&
+              a.bottom < 0.75 * a.height &&
+              Math.abs(a.bottom - b.top) < 1 &&
+              foreground.top > b.top + 0.025 * a.height &&
+              Math.abs(planetCenter - (0.32 + (0.77 * a.bottom) / a.height)) < 0.025
+            );
+          }),
+        { intervals: [30] },
+      )
+      .toBe(true);
+    await expect(scenes.nth(delta > 0 ? 1 : 0)).toBeInViewport({ ratio: 1 });
+    expect(await original?.evaluate((el) => el.isConnected)).toBe(true);
+    expect(
+      Math.abs((await earth.evaluate((el) => el.getBoundingClientRect().width)) - start),
+    ).toBeGreaterThan(100);
+  }
+});
+test("pointer parallax displaces the satellite further than Earth", async ({ page }) => {
+  await page.goto("/");
+  const gap = () =>
+    page.evaluate(
+      () =>
+        document.querySelector("section img")!.getBoundingClientRect().left -
+        document.querySelector("[data-earth] img")!.getBoundingClientRect().left,
+    );
+  await expect(page.locator("section img").first()).toBeVisible();
+  const start = await gap();
+  await page.mouse.move(10, 300);
+  await expect.poll(gap).toBeGreaterThan(start + 15);
+  await page.mouse.move(1250, 300);
+  await expect.poll(gap).toBeLessThan(start - 15);
+});
+
+test("About and Contact share the ridge while the antenna enters from the right", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const astronaut = page.locator('img[src="/scenes/explorer.webp"]');
+  const antenna = page.locator('img[src="/scenes/antenna.webp"]');
+  const ridge = page.locator('img[src="/scenes/ridge.webp"]');
+  await page.locator("aside button").nth(3).click();
+  await expect(page.locator("section").nth(2)).toBeInViewport({ ratio: 1 });
+  await expect(astronaut).toBeInViewport();
+  await expect(antenna).not.toBeInViewport();
+  const original = await ridge.elementHandle();
+  await page.mouse.wheel(0, 120);
+  await expect(page.locator("section").nth(3)).toBeInViewport({ ratio: 1 });
+  await expect(antenna).toBeInViewport();
+  await expect(astronaut).not.toBeInViewport();
+  await expect(page.locator("[data-earth]")).toBeInViewport();
+  expect(await original?.evaluate((el) => el.isConnected)).toBe(true);
+  await page.mouse.wheel(0, -120);
+  await expect(page.locator("section").nth(2)).toBeInViewport({ ratio: 1 });
+  await expect(astronaut).toBeInViewport();
+  await expect(antenna).not.toBeInViewport();
 });

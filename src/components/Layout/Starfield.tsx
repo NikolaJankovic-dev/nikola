@@ -1,44 +1,27 @@
-import { useEffect } from "react";
-import { motion, useMotionValue, useTransform } from "motion/react";
-import { sectionTransition } from "../../lib/motion";
+import { useEffect, useRef } from "react";
+import { motion, type MotionValue, useTransform } from "motion/react";
 
-export default function Starfield({ page }: { page: boolean }) {
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const lightX = useTransform(x, (v) => 200 - v / 50);
-  const lightY = useTransform(y, (v) => -v / 50);
-  const starX = useTransform(x, (v) => `${v / 500}%`);
-  const starY = useTransform(y, (v) => `${v / 500}%`);
+export default function Starfield({ position }: { position: MotionValue<number> }) {
+  const drift = useTransform(position, (value) => (2.5 - value) * 5 + "%");
+  const maskPosition = useTransform(position, [2, 3], ["0% 0%", "0% 48%"]);
+  const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    if (page) return;
-    function move(event: MouseEvent) {
-      x.set(event.clientX);
-      y.set(event.clientY);
+    const ctx = canvas.current?.getContext("2d");
+    if (!ctx) return;
+    ctx.clearRect(0, 0, 1920, 1080);
+    for (let i = 0; i < 850; i++) {
+      ctx.fillStyle = `rgba(220,235,255,${Math.random() * 0.65})`;
+      const size = 0.5 + Math.random() * 1.6;
+      ctx.fillRect(Math.random() * 1920, Math.random() * 1080, size, size);
     }
-    document.addEventListener("mousemove", move);
-    return () => document.removeEventListener("mousemove", move);
-  }, [x, y, page]);
-  const fade = {
-    initial: false,
-    animate: { opacity: page ? 0 : 1 },
-    transition: sectionTransition,
-  } as const;
+  }, []);
   return (
-    <div
+    <motion.div
       aria-hidden
-      className="absolute top-0 right-0 z-0 h-screen w-full overflow-hidden"
+      className="pointer-events-none absolute -inset-[12%] mask-[linear-gradient(black_43%,transparent_50%)] mask-size-[100%_200%] mask-no-repeat"
+      style={{ y: drift, maskPosition }}
     >
-      <motion.div
-        {...fade}
-        className="absolute top-0 -right-[10vw] z-1 h-screen w-screen transform-3d bg-[url('/lights.png')] bg-contain bg-center bg-no-repeat"
-        style={{ x: lightX, y: lightY }}
-      >
-        <motion.div
-          {...fade}
-          className="absolute size-full bg-[url('/stars.png')] bg-cover"
-          style={{ x: starX, y: starY }}
-        />
-      </motion.div>
-    </div>
+      <motion.canvas ref={canvas} width={1920} height={1080} className="size-full" />
+    </motion.div>
   );
 }
