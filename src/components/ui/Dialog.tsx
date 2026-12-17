@@ -6,7 +6,6 @@ import {
   DialogContent,
   DialogTitle,
 } from "@ui-sdk/react/dialog";
-import styles from "./Dialog.module.css";
 
 type Props = {
   title: string;
@@ -18,8 +17,11 @@ type Props = {
 export default function Dialog({ title, open, onOpenChange, children }: Props) {
   return (
     <Root open={open} onOpenChange={onOpenChange} container={document.body}>
-      <DialogBackdrop className={styles.backdrop} />
-      <DialogContent data-portfolio-dialog="" className={styles.content}>
+      <DialogBackdrop className="fixed inset-0 bg-scrim backdrop-blur-[1px]" />
+      <DialogContent
+        data-portfolio-dialog=""
+        className="fixed inset-auto top-1/2 left-1/2 m-0 max-h-[calc(100dvh-2rem)] w-max max-w-[calc(100vw-2rem)] -translate-1/2 overflow-auto rounded-panel border border-solid border-white/18 bg-panel p-0 text-black shadow-panel"
+      >
         <DialogTitle className="sr-only">{title}</DialogTitle>
         <DialogClose
           aria-label="Close"

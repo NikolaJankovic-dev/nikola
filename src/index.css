@@ -26,3 +26,20 @@ code {
     letter-spacing: 0.02857em;
   }
 }
+
+@media (max-width: 950px) {
+  .intro-heading::before,
+  .intro-heading::after {
+    content: "";
+    position: absolute;
+    background-color: #cf5f5f;
+    height: 3px;
+    width: 40%;
+    left: 0;
+    bottom: -10%;
+  }
+  .intro-heading::after {
+    left: 20%;
+    bottom: -40%;
+  }
+}

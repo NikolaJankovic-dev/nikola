@@ -26,14 +26,18 @@ Firebase Hosting serves `dist/client` with a fallback to `index.html`. The produ
 
 ## Styling
 
-The app imports CSS Modules directly. Tailwind utilities are available without Preflight so the original browser defaults remain intact. Shared colors, fonts, spacing, image dimensions and transition timing live in `src/styles/tokens.css`. Use Tailwind utilities for layout and CSS Modules for component-specific states and animations. The Projects and About previews share `SectionPreview`. Its image must remain mounted during navigation so the browser can animate both directions.
+Use Tailwind utilities for layout and styling. Preflight stays off to preserve the original typography and spacing. Shared design tokens live in `src/styles/tokens.css`. The `compact:` and `phone:` variants apply up to 950px and 550px respectively. The lightsaber illustration uses a CSS Module for its gradients and structural selectors.
+
+Motion transitions live in `src/lib/motion.ts`. Both route previews use `SectionPreview`. Keep its image mounted across navigation so the same element expands and shrinks. The tests sample image bounds during both transitions. The starfield and project cards use motion values so pointer movement does not update React state.
 
 Use the shared `ActionButton`, `ActionLink`, `TextField` and `Dialog` components in `src/components/ui`. UI SDK handles form labels and modal interactions. Fonts and main section images are local. Some project and biography images still use remote URLs.
 
 ## Code organization
 
 - `src/routes` contains TanStack file routes. The router generates `src/routeTree.gen.ts`.
-- `src/components` contains the persistent layout, navigation, home sections and contact form.
-- `src/features` groups project and biography components with their local styles.
+- `src/components` contains the persistent layout, navigation and shared UI controls.
+- `src/features` groups the home sections, contact form, projects and biography.
+
+- `src/hooks` handles section navigation and gestures.
 
 Use pnpm 12.18.0 as specified in the package manifest. Run `pnpm format` to format files and `pnpm check` for strict TypeScript, ESLint and Prettier checks.

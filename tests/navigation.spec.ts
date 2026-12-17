@@ -64,18 +64,8 @@ for (const mobile of [false, true]) {
     ] as const) {
       await next(phase);
       const link = home.locator(`a[href="${path}"]`);
-      const image = link.locator("../..").locator(":scope > div:last-child");
+      const image = home.locator(`[data-preview="${path}"]`);
       const original = await image.elementHandle();
-      // Listen before navigating, so even a fast transition must actually start.
-      await image.evaluate((el) => {
-        el.addEventListener("transitionrun", (event) => {
-          if (event instanceof TransitionEvent && event.propertyName === "width") {
-            const count = Number(el.getAttribute("data-width-transitions") || 0);
-            el.setAttribute("data-width-transitions", String(count + 1));
-          }
-        });
-      });
-      await expect(image).toHaveCSS("transition-duration", "1s");
       const bounds = () =>
         image.evaluate((el) => {
           const { x, y, width, height } = el.getBoundingClientRect();
@@ -88,6 +78,31 @@ for (const mobile of [false, true]) {
         height * (mobile ? 0.4 : 0.76),
       ].map(Math.round);
       await expect.poll(bounds).toEqual(small);
+      // Sample the actual geometry, independent of the animation library.
+      const expandedWidth = Math.round(width * (mobile ? 1 : 0.61));
+      async function watchZoom(target: number) {
+        await image.evaluate((el, target) => {
+          el.removeAttribute("data-zoom-ms");
+          let started = 0;
+          const deadline = performance.now() + 5000;
+          const initial = el.getBoundingClientRect().width;
+          function sample(now: number) {
+            const w = el.getBoundingClientRect().width;
+            if (!started && Math.abs(w - initial) > 0.01) started = now;
+            if (Math.abs(w - target) < 0.55) {
+              el.setAttribute("data-zoom-ms", String(now - started));
+            } else if (now < deadline) requestAnimationFrame(sample);
+          }
+          requestAnimationFrame(sample);
+        }, target);
+      }
+      async function expectZoom() {
+        await expect(image).toHaveAttribute("data-zoom-ms", /^[0-9]/);
+        const duration = Number(await image.getAttribute("data-zoom-ms"));
+        expect(duration).toBeGreaterThan(600);
+        expect(duration).toBeLessThan(1500);
+      }
+      await watchZoom(expandedWidth);
       await link.click();
       await expect(page).toHaveURL(path);
       await expect
@@ -99,13 +114,14 @@ for (const mobile of [false, true]) {
           Math.round(height * (mobile ? 0.6 : 1)),
         ]);
       expect(await original?.evaluate((el) => el.isConnected)).toBe(true);
-      await expect(image).toHaveAttribute("data-width-transitions", "1");
+      await expectZoom();
+      await watchZoom(small[2]);
       if (phase === 2) await page.goBack();
-      else await page.locator('svg[class*="arrow"]').click();
+      else await page.getByRole("button", { name: "Back to portfolio" }).click();
       await expect(page).toHaveURL("/");
       await expect(home).toHaveAttribute("data-phase", String(phase));
       await expect.poll(bounds).toEqual(small);
-      await expect(image).toHaveAttribute("data-width-transitions", "2");
+      await expectZoom();
       expect(await original?.evaluate((el) => el.isConnected)).toBe(true);
     }
     await next(4);
@@ -146,7 +162,7 @@ test("contact status dialog closes on Escape without changing the section", asyn
     }),
   );
   await page.goto("/");
-  await page.locator("aside span").last().click();
+  await page.locator("aside button").last().click();
   await page.locator('[name="from_name"]').fill("Test");
   await page.locator('[name="from_email"]').fill("test@example.com");
   await page.locator('[name="message"]').fill("Test message");
@@ -157,4 +173,19 @@ test("contact status dialog closes on Escape without changing the section", asyn
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(page.locator("[data-phase]")).toHaveAttribute("data-phase", "4");
+});
+
+test("the menu keeps the section still and navigates to Contact", async ({ page }) => {
+  await page.goto("/");
+  const toggle = page.getByRole("button", { name: "Menu", exact: true });
+  await toggle.click();
+  const contact = page.getByRole("link", { name: "CONTACT", exact: true });
+  await expect(contact).toBeInViewport();
+  await page.mouse.wheel(0, 120);
+  await expect(page.locator("[data-phase]")).toHaveAttribute("data-phase", "1");
+  await contact.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator("[name=message]")).toBeInViewport();
+  await page.mouse.wheel(0, -120);
+  await expect(page.locator("[data-phase]")).toHaveAttribute("data-phase", "3");
 });

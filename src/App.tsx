@@ -1,71 +1,59 @@
-import { useLayoutEffect, useState } from "react";
-import { Outlet, useLocation } from "@tanstack/react-router";
-import { useSwipeable } from "react-swipeable";
-import style from "./App.module.css";
-import home from "./components/Home.module.css";
-import Navbar from "./components/Navbar/Navbar";
-import Aside from "./components/Aside/Aside";
-import Layout from "./components/Layout/Layout";
-import Phase1 from "./components/Phase/Phase1";
-import SectionPreview from "./components/Phase/SectionPreview";
-import Phase4 from "./components/Phase/Phase4";
-
-const positions = [home.one, home.two, home.three, home.four];
+import { Outlet } from "@tanstack/react-router";
+import { motion, MotionConfig } from "motion/react";
+import { cn } from "./lib/cn";
+import { sectionTransition } from "./lib/motion";
+import { useSectionNavigation } from "./hooks/useSectionNavigation";
+import Navbar from "./components/Layout/Navbar";
+import SectionNav from "./components/Layout/SectionNav";
+import Starfield from "./components/Layout/Starfield";
+import Introduction from "./features/home/Introduction";
+import SectionPreview from "./features/home/SectionPreview";
+import Contact from "./features/contact/Contact";
 
 export default function App() {
-  const path = useLocation({ select: (location) => location.pathname });
-  const detail = path === "/projects" ? 2 : path === "/aboutme" ? 3 : null;
-  const [selected, setPhase] = useState(detail ?? 1);
-  const phase = detail ?? selected;
-  const page = detail !== null;
-
-  // Keep the selected section when the user returns via browser history.
-  useLayoutEffect(() => {
-    if (detail) setPhase(detail);
-    window.scrollTo(0, 0);
-  }, [detail]);
-
-  function move(delta: number) {
-    if (!page && !document.querySelector("[data-portfolio-dialog]")) {
-      setPhase((current) => Math.max(1, Math.min(4, current + delta)));
-    }
-  }
-
-  const handlers = useSwipeable({
-    onSwipedDown: () => move(-1),
-    onSwipedUp: () => move(1),
-  });
-
+  const { phase, setPhase, page, menuOpen, setMenuOpen, swipe, move } =
+    useSectionNavigation();
   return (
-    <div
-      className={page ? style.appPage : style.app}
-      {...handlers}
-      onWheel={(event) => !event.ctrlKey && move(Math.sign(event.deltaY))}
-    >
-      <Navbar page={page} setPhase={setPhase} />
-      <Aside page={page} phase={phase} setPhase={setPhase} />
-      <Layout page={page} />
-      {/* The same image nodes expand and shrink across route changes. */}
-      <div className={home.home} data-phase={phase}>
+    <MotionConfig reducedMotion="user">
+      <div
+        {...swipe}
+        onWheel={(event) => !event.ctrlKey && move(Math.sign(event.deltaY))}
+        className={cn(
+          "h-screen transition-colors duration-1000 ease-section",
+          page ? "w-full bg-black scroll-smooth" : "w-screen overflow-hidden bg-space",
+        )}
+      >
+        <Navbar page={page} setPhase={setPhase} open={menuOpen} setOpen={setMenuOpen} />
+        <SectionNav page={page} phase={phase} setPhase={setPhase} />
+        <Starfield page={page} />
         <div
-          className={page ? home.detail : positions[phase - 1]}
-          style={page ? { top: `-${(phase - 1) * 100}vh` } : undefined}
+          className="relative h-screen overflow-hidden"
+          data-phase={phase}
+          inert={menuOpen}
         >
-          <div inert={phase !== 1}>
-            <Phase1 active={phase === 1} />
-          </div>
-          <div inert={phase !== 2}>
-            <SectionPreview to="/projects" expanded={detail === 2} />
-          </div>
-          <div inert={phase !== 3}>
-            <SectionPreview to="/aboutme" expanded={detail === 3} />
-          </div>
-          <div inert={phase !== 4}>
-            <Phase4 />
-          </div>
+          {/* Only the positioning mode changes on detail routes. Keep the images mounted. */}
+          <motion.div
+            initial={false}
+            className={cn("top-0 w-full", page ? "absolute" : "fixed")}
+            animate={{ y: `${(1 - phase) * 100}vh` }}
+            transition={page ? { duration: 0 } : sectionTransition}
+          >
+            <div inert={phase !== 1}>
+              <Introduction active={phase === 1} />
+            </div>
+            <div inert={phase !== 2}>
+              <SectionPreview to="/projects" expanded={page && phase === 2} />
+            </div>
+            <div inert={phase !== 3}>
+              <SectionPreview to="/aboutme" expanded={page && phase === 3} />
+            </div>
+            <div inert={phase !== 4}>
+              <Contact />
+            </div>
+          </motion.div>
         </div>
+        <Outlet />
       </div>
-      <Outlet />
-    </div>
+    </MotionConfig>
   );
 }

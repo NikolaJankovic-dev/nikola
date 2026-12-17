@@ -1,20 +1,12 @@
-import style from "./Projects.module.css";
-import Card1 from "./cards/Card1";
-import Card2 from "./cards/Card2";
-import Card3 from "./cards/Card3";
-import Card4 from "./cards/Card4";
+import { projects } from "./projectsData";
+import ProjectCard from "./cards/ProjectCard";
 
-const Projects = () => {
+export default function Projects() {
   return (
-    <div>
-      <div className={style.projectsCont}>
-        <Card1 />
-        <Card2 />
-        <Card3 />
-        <Card4 />
-      </div>
-    </div>
+    <main className="absolute top-[100vh] flex w-full flex-col bg-foreground leading-[36px]">
+      {projects.map((project) => (
+        <ProjectCard key={project.title} project={project} />
+      ))}
+    </main>
   );
-};
-
-export default Projects;
+}

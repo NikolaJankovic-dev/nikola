@@ -1,19 +1,28 @@
-import { useState, type MouseEvent } from "react";
+import { useMotionValue, useTransform } from "motion/react";
+import type { MouseEvent } from "react";
 
 export function useCardMotion(distance: number, verticalScale = 1) {
-  const [motion, setMotion] = useState({ cardX: 10, cardY: 1, opacity: 0.3 });
-  function handleMouseMove(event: MouseEvent<HTMLDivElement>) {
+  const x = useMotionValue(10);
+  const y = useMotionValue(1);
+  const opacity = useMotionValue(0.3);
+  function onMouseMove(event: MouseEvent<HTMLDivElement>) {
     const rect = event.currentTarget.getBoundingClientRect();
-    setMotion({
-      cardX: window.innerWidth / 2 - event.pageX,
-      cardY:
-        (rect.top + window.scrollY + rect.height / 2 - event.pageY * verticalScale) /
+    x.set(window.innerWidth / 2 - event.pageX);
+    y.set(
+      (rect.top + window.scrollY + rect.height / 2 - event.pageY * verticalScale) /
         distance,
-      opacity: 1,
-    });
+    );
+    opacity.set(1);
   }
-  function handleMouseLeave() {
-    setMotion({ cardX: 0, cardY: 0, opacity: 0 });
+  function onMouseLeave() {
+    x.set(0);
+    y.set(0);
+    opacity.set(0);
   }
-  return { ...motion, handleMouseMove, handleMouseLeave };
+  return {
+    events: { onMouseMove, onMouseLeave },
+    shadow: { x: useTransform(x, (v) => v / 25), y, opacity },
+    card: { rotateY: useTransform(x, (v) => -v / 90) },
+    device: { x: useTransform(x, (v) => -v / 50), y: useTransform(y, (v) => -v) },
+  };
 }

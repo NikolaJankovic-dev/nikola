@@ -1,0 +1,222 @@
+.lightsaber {
+  width: 50px;
+  margin: -270px 10vh;
+  line-height: 0;
+  padding: 20px;
+  text-align: center;
+  transform: rotate(-90deg) scale(0.5);
+}
+
+.lightsaber span {
+  display: inline-block;
+}
+
+.lightblue,
+.lightred,
+.lightgreen,
+.lightyellow {
+  position: relative;
+  width: 12px;
+  height: 320px;
+  border-radius: 7px 7px 2px 2px;
+  box-shadow:
+    0 0 5px white,
+    0 0 8px white,
+    0 0 12px white,
+    0 0 15px var(--inner),
+    0 0 25px var(--outer);
+  z-index: 5;
+  transition: all 1s;
+}
+.lightblue {
+  background: #c9d3ff;
+  --inner: blue;
+  --outer: #3bfaf0;
+}
+.lightred {
+  background: #ffcaca;
+  --inner: #ff0022;
+  --outer: #fa3b64;
+}
+.lightgreen {
+  background: #caffcd;
+  --inner: #00ff22;
+  --outer: #3bfab1;
+}
+.lightyellow {
+  background: #feffca;
+  --inner: #fbff00;
+  --outer: #f7fa3b;
+}
+.generator {
+  position: relative;
+  top: -3px;
+  width: 45px;
+  height: 70px;
+  z-index: 0;
+}
+
+.guard {
+  width: 100%;
+}
+
+.guard span,
+.handlestart span,
+.handle span:nth-child(2n + 1),
+.handle .long + .long {
+  width: 100%;
+  height: 3px;
+  background-color: #fff;
+  background-image: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.7) 0%,
+    rgba(0, 0, 0, 0.7) 10%,
+    rgba(0, 0, 0, 0.05) 25%,
+    rgba(0, 0, 0, 0.85) 35%,
+    rgba(0, 0, 0, 0.9) 50%,
+    rgba(0, 0, 0, 0.2) 55%,
+    rgba(0, 0, 0, 0.55) 62%,
+    rgba(0, 0, 0, 0.25) 70%,
+    rgba(0, 0, 0, 0.75) 85%,
+    rgba(0, 0, 0, 0.65) 100%
+  );
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.4) inset,
+    0 -1px 1px rgba(255, 255, 255, 0.4) inset;
+  border-radius: 0 0 2px 2px;
+}
+
+.guard span + span {
+  width: 82%;
+  height: 5px;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.4) inset,
+    0 -1px 2px rgba(255, 255, 255, 0.4) inset;
+}
+
+.guard span + span + span {
+  width: 76%;
+  height: 7px;
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.4) inset,
+    0 -1px 2px rgba(255, 255, 255, 0.4) inset;
+}
+
+.guard span + span + span + span {
+  width: 65%;
+  height: 4px;
+}
+
+.guard span + span + span + span + span {
+  width: 40%;
+  height: 10px;
+  box-shadow:
+    0 1px 5px rgba(0, 0, 0, 0.4) inset,
+    0 -1px 2px rgba(0, 0, 0, 0.4) inset;
+}
+
+.handlestart {
+  width: 100%;
+}
+
+.handlestart span {
+  width: 90%;
+  height: 4px;
+  border-radius: 50% 50% 0 0;
+}
+
+.handlestart span + span {
+  width: 75%;
+  height: 2px;
+}
+
+.handle {
+  width: 57%;
+}
+
+.handle span:nth-child(2n + 1) {
+  width: 75%;
+}
+
+.handle span:first-child {
+  width: 50%;
+  height: 7px;
+  background: linear-gradient(to right, #000, #333 58%, #000 85%, #000);
+  box-shadow: 0 0 0;
+}
+
+.handle span:first-child + span,
+.handle span:nth-child(2n + 2) {
+  width: 65%;
+  height: 6px;
+  background: linear-gradient(to right, #000, #333 58%, #000 85%, #000);
+  border-radius: 3px 3px 0 0;
+}
+
+.handle span:nth-child(2n + 2) {
+  width: 100%;
+  height: 4px;
+  border-radius: 0;
+}
+
+.handle span.long,
+.handle .long + .long {
+  height: 35px;
+  border-radius: 0;
+  box-shadow:
+    0 -1px 2px rgba(0, 0, 0, 0.5) inset,
+    0 -1px 5px rgba(0, 0, 0, 0.5) inset;
+}
+
+.handle .long + .long {
+  height: 20px;
+  width: 100%;
+  background-position: 2px 0;
+}
+
+.handle span.box {
+  position: absolute;
+  top: 118px;
+  left: 50%;
+  height: 23px;
+  width: 24px;
+  margin-left: -12px;
+  box-shadow:
+    0 0 10px rgba(0, 0, 0, 0.9) inset,
+    0 3px 3px -3px black;
+  z-index: 5;
+}
+
+.wings {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+  height: 30px;
+}
+
+.wing1 {
+  right: -6px;
+}
+
+.wing2 {
+  right: 50%;
+  margin-right: -2px;
+  width: 4px;
+}
+
+.wing2:before {
+  height: 14px;
+  width: 4px;
+  top: -14px;
+  background: #312116;
+  border: 0 none;
+}
+
+.wing3 {
+  left: -6px;
+}
+
+.wing3:before {
+  border-right: 12px #312116 solid;
+  border-left: 0 none;
+}

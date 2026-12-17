@@ -1,4 +1,16 @@
+@custom-variant compact (@media (max-width: 950px));
+@custom-variant phone (@media (max-width: 550px));
+
 @theme static {
+  --ease-section: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --font-about: "Oxanium", sans-serif;
+  --font-project: "Staatliches", cursive;
+  --color-ink: #072142;
+  --color-muted: #828c96;
+  --color-accent: #ff4d5a;
+  --text-shadow-outline:
+    2px 2px 0 black, 2px -2px 0 black, -2px 2px 0 black, -2px -2px 0 black,
+    2px 0 0 #4074b5, 0 2px 0 #4074b5, -2px 0 0 #4074b5, 0 -2px 0 #4074b5;
   --color-space: #040d16;
   --color-foreground: #f0f8ff;
   --color-action: #1976d2;
@@ -25,13 +37,8 @@
 }
 
 :root {
-  --section-duration: 1s;
-  --section-ease: ease;
-  --section-transition: var(--section-duration) var(--section-ease);
-  --control-duration: 200ms;
   --hero-top: 12vh;
   --hero-right: 8vw;
   --hero-width: 53vw;
   --hero-height: 76vh;
-  --hero-expanded-width: 61vw;
 }
