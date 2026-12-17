@@ -6,12 +6,12 @@
   background-size: 100vh;
   background-repeat: no-repeat;
   background-position: bottom right;
-  color: aliceblue;
+  color: var(--color-foreground);
   width: 100vw;
   height: 100vh;
   z-index: 199;
-  -webkit-transition: all ease 1s;
-  transition: all ease 1s;
+  -webkit-transition: all var(--section-transition);
+  transition: all var(--section-transition);
 }
 
 .menu {
@@ -46,8 +46,8 @@
 
 .menuCont * {
   text-decoration: none;
-  color: aliceblue;
-  font-family: "Days One", sans-serif;
+  color: var(--color-foreground);
+  font-family: var(--font-display);
 }
 
 .menuCont *:hover {

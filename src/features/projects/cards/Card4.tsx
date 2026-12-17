@@ -7,13 +7,6 @@ import ModalElement from "./ModalElement";
 const Card4 = () => {
   const [modalIsOpen, setIsOpen] = useState(false);
 
-  const openModal = () => {
-    setIsOpen(true);
-  };
-
-  const closeModal = () => {
-    setIsOpen(false);
-  };
   const { cardX, cardY, opacity, handleMouseMove, handleMouseLeave } = useCardMotion(
     90,
     0.5,
@@ -37,7 +30,16 @@ const Card4 = () => {
       <div className={style.cardHodler}>
         <div className={style.perspectiveHolder}>
           <div
-            onClick={openModal}
+            role="button"
+            tabIndex={0}
+            aria-haspopup="dialog"
+            onClick={() => setIsOpen(true)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                setIsOpen(true);
+              }
+            }}
             className={style.case}
             style={{
               willChange: "transform",
@@ -79,7 +81,7 @@ const Card4 = () => {
               </div>
             </div>
           </div>
-          <ModalElement closeModal={closeModal} modalIsOpen={modalIsOpen} />
+          <ModalElement open={modalIsOpen} onOpenChange={setIsOpen} />
         </div>
       </div>
     </div>

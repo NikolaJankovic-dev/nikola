@@ -20,13 +20,13 @@
 .starscont,
 .lights {
   opacity: 1;
-  -webkit-transition: all ease 1s;
-  transition: all ease 1s;
+  -webkit-transition: all var(--section-transition);
+  transition: all var(--section-transition);
 }
 
 .starscontPage,
 .lightsPage {
   opacity: 0;
-  -webkit-transition: all ease 1s;
-  transition: all ease 1s;
+  -webkit-transition: all var(--section-transition);
+  transition: all var(--section-transition);
 }

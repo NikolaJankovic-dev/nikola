@@ -66,6 +66,16 @@ for (const mobile of [false, true]) {
       const link = home.locator(`a[href="${path}"]`);
       const image = link.locator("../..").locator(":scope > div:last-child");
       const original = await image.elementHandle();
+      // Listen before navigating, so even a fast transition must actually start.
+      await image.evaluate((el) => {
+        el.addEventListener("transitionrun", (event) => {
+          if (event instanceof TransitionEvent && event.propertyName === "width") {
+            const count = Number(el.getAttribute("data-width-transitions") || 0);
+            el.setAttribute("data-width-transitions", String(count + 1));
+          }
+        });
+      });
+      await expect(image).toHaveCSS("transition-duration", "1s");
       const bounds = () =>
         image.evaluate((el) => {
           const { x, y, width, height } = el.getBoundingClientRect();
@@ -89,11 +99,13 @@ for (const mobile of [false, true]) {
           Math.round(height * (mobile ? 0.6 : 1)),
         ]);
       expect(await original?.evaluate((el) => el.isConnected)).toBe(true);
+      await expect(image).toHaveAttribute("data-width-transitions", "1");
       if (phase === 2) await page.goBack();
       else await page.locator('svg[class*="arrow"]').click();
       await expect(page).toHaveURL("/");
       await expect(home).toHaveAttribute("data-phase", String(phase));
       await expect.poll(bounds).toEqual(small);
+      await expect(image).toHaveAttribute("data-width-transitions", "2");
       expect(await original?.evaluate((el) => el.isConnected)).toBe(true);
     }
     await next(4);
@@ -107,8 +119,42 @@ test("a direct project visit opens and closes the setup dialog", async ({ page }
   await page.getByText("Job-Book", { exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Job-Book setup" });
   await expect(dialog).toBeVisible();
-  await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
+  const position = await page.evaluate(() => window.scrollY);
+  await page.mouse.move(5, 5);
+  await page.mouse.wheel(0, -350);
+  await page.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      ),
+  );
+  expect(await page.evaluate(() => window.scrollY)).toBe(position);
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
+  await page.mouse.wheel(0, -350);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(position);
+});
+
+test("contact status dialog closes on Escape without changing the section", async ({
+  page,
+}) => {
+  await page.route("https://api.emailjs.com/**", (route) =>
+    route.fulfill({
+      status: 200,
+      body: "OK",
+      headers: { "access-control-allow-origin": "*" },
+    }),
+  );
+  await page.goto("/");
+  await page.locator("aside span").last().click();
+  await page.locator('[name="from_name"]').fill("Test");
+  await page.locator('[name="from_email"]').fill("test@example.com");
+  await page.locator('[name="message"]').fill("Test message");
+  await page.getByRole("button", { name: "SEND REQUEST" }).click();
+  const dialog = page.getByRole("dialog", { name: "Message status" });
+  await expect(dialog).toContainText("Message sent!");
+  await page.mouse.wheel(0, -120);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(page.locator("[data-phase]")).toHaveAttribute("data-phase", "4");
 });

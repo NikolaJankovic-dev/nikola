@@ -9,7 +9,7 @@
 .four {
   position: fixed;
   width: 100%;
-  transition: top 1s ease;
+  transition: top var(--section-transition);
 }
 .one {
   top: 0;

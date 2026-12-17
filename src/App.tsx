@@ -7,8 +7,7 @@ import Navbar from "./components/Navbar/Navbar";
 import Aside from "./components/Aside/Aside";
 import Layout from "./components/Layout/Layout";
 import Phase1 from "./components/Phase/Phase1";
-import Phase2 from "./components/Phase/Phase2";
-import Phase3 from "./components/Phase/Phase3";
+import SectionPreview from "./components/Phase/SectionPreview";
 import Phase4 from "./components/Phase/Phase4";
 
 const positions = [home.one, home.two, home.three, home.four];
@@ -27,7 +26,7 @@ export default function App() {
   }, [detail]);
 
   function move(delta: number) {
-    if (!page && !document.body.classList.contains("ReactModal__Body--open")) {
+    if (!page && !document.querySelector("[data-portfolio-dialog]")) {
       setPhase((current) => Math.max(1, Math.min(4, current + delta)));
     }
   }
@@ -56,10 +55,10 @@ export default function App() {
             <Phase1 active={phase === 1} />
           </div>
           <div inert={phase !== 2}>
-            <Phase2 page={detail === 2} />
+            <SectionPreview to="/projects" expanded={detail === 2} />
           </div>
           <div inert={phase !== 3}>
-            <Phase3 page={detail === 3} />
+            <SectionPreview to="/aboutme" expanded={detail === 3} />
           </div>
           <div inert={phase !== 4}>
             <Phase4 />

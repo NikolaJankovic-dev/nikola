@@ -1,11 +1,10 @@
-import { Button } from "@ui-sdk/react/button";
-import { Field, FieldLabel } from "@ui-sdk/react/field";
-import { Input } from "@ui-sdk/react/input";
-import { Textarea } from "@ui-sdk/react/textarea";
+import { ActionButton } from "../ui/Action";
+import TextField from "../ui/TextField";
+import Dialog from "../ui/Dialog";
 import { useState, type SubmitEventHandler } from "react";
 
 import style from "./ContactForm.module.css";
-import ModalMail from "./ModalMail";
+
 import emailjs from "@emailjs/browser";
 
 const ContactForm = () => {
@@ -15,7 +14,7 @@ const ContactForm = () => {
     e.preventDefault();
 
     setStatus("Sending...");
-    openModal();
+    setIsOpen(true);
     emailjs
       .sendForm(
         "service_r30wdqf",
@@ -32,14 +31,6 @@ const ContactForm = () => {
         },
       );
   };
-  const openModal = () => {
-    setIsOpen(true);
-  };
-
-  const closeModal = () => {
-    setIsOpen(false);
-  };
-
   return (
     <form className={style.form} onSubmit={sendEmail}>
       <div className={style.formCont}>
@@ -48,42 +39,19 @@ const ContactForm = () => {
           I will get back to you within one to two days through email. Also please don't
           forget to check your spam account just in case!
         </p>
-        {(
-          [
-            ["from_name", "Name", "text"],
-            ["from_email", "E-mail", "email"],
-            ["message", "Message", "textarea"],
-          ] as const
-        ).map(([name, label, type]) => (
-          <Field key={name} className="relative block pt-4 text-[#f0f8ff]">
-            {type === "textarea" ? (
-              <Textarea
-                name={name}
-                required
-                autoResize
-                rows={2}
-                placeholder=" "
-                className={style.control}
-              />
-            ) : (
-              <Input
-                name={name}
-                type={type}
-                required
-                placeholder=" "
-                className={style.control}
-              />
-            )}
-            <FieldLabel className={style.label}>{label} *</FieldLabel>
-          </Field>
-        ))}
-        <Button type="submit" className="action">
-          SEND REQUEST
-        </Button>
-        <ModalMail closeModal={closeModal} modalIsOpen={modalIsOpen} message={status} />
+        <TextField name="from_name" label="Name" required />
+        <TextField name="from_email" label="E-mail" type="email" required />
+        <TextField name="message" label="Message" type="textarea" required />
+        <ActionButton type="submit">SEND REQUEST</ActionButton>
+        <div>
+          <Dialog title="Message status" open={modalIsOpen} onOpenChange={setIsOpen}>
+            <div role="status" className="p-[70px]">
+              {status}
+            </div>
+          </Dialog>
+        </div>
       </div>
     </form>
   );
 };
-
 export default ContactForm;

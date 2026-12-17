@@ -1,51 +1,37 @@
-import { Button } from "@ui-sdk/react/button";
-import Modal from "react-modal";
-import style from "./ModalElement.module.css";
-
-const ModalElement = (props: { modalIsOpen: boolean; closeModal: () => void }) => {
+import { ActionButton, ActionLink } from "../../../components/ui/Action";
+import Dialog from "../../../components/ui/Dialog";
+type Props = { open: boolean; onOpenChange: (open: boolean) => void };
+export default function ModalElement({ open, onOpenChange }: Props) {
   return (
-    <div>
-      <Modal
-        appElement={document.getElementById("root") ?? document.body}
-        isOpen={props.modalIsOpen}
-        onRequestClose={props.closeModal}
-        contentLabel="Job-Book setup"
-        className={style.modal}
-        overlayClassName={style.overlay}
-        preventScroll={true}
-      >
-        <button onClick={props.closeModal} className={style.closebtn}>
-          X
-        </button>
-        <div className={style.modalText}>
+    <Dialog title="Job-Book setup" open={open} onOpenChange={onOpenChange}>
+      <div className="box-border w-[460px] max-w-full p-panel">
+        <div>
           To get access you will need to download and start the database (npm start).
           Login parameters: <br />
           username - dev@dev.com <br /> password - developer.
         </div>
 
-        <div className={style.buttons}>
-          <a
-            className={`action ${style.downloadbtn}`}
+        <div className="mt-panel flex flex-wrap justify-between gap-2">
+          <ActionLink
+            tone="confirm"
             href="https://www.dropbox.com/s/ikerwc6edzu5aa3/interviews-reports-api-mock.zip?dl=0"
             target="_blank"
+            rel="noopener noreferrer"
           >
             Download
-          </a>{" "}
-          <a
-            className="action"
+          </ActionLink>
+          <ActionLink
             href="https://job-book.vercel.app/"
             target="_blank"
-            style={{ textDecoration: "none" }}
+            rel="noopener noreferrer"
           >
             Visit
-          </a>
-          <Button className={`action ${style.cancel}`} onClick={props.closeModal}>
+          </ActionLink>
+          <ActionButton tone="cancel" onClick={() => onOpenChange(false)}>
             Cancel
-          </Button>
+          </ActionButton>
         </div>
-      </Modal>
-    </div>
+      </div>
+    </Dialog>
   );
-};
-
-export default ModalElement;
+}

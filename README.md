@@ -20,13 +20,15 @@ pnpm exec playwright install chromium
 pnpm test
 ```
 
-The tests use the built files in `dist/client`. Rebuild after changing the app. Set `CHROMIUM_PATH` to use an existing Chromium executable. Playwright simulates desktop wheel events and mobile swipes and checks the image bounds, node continuity, and return navigation. It blocks external network requests.
+The tests use the built files in `dist/client`. Rebuild after changing the app. Set `CHROMIUM_PATH` to use an existing Chromium executable. Playwright simulates desktop wheel events and mobile swipes and checks the image bounds, node continuity, and return navigation. It also checks both dialogs and mocks the EmailJS response. All external network requests are blocked.
 
 Firebase Hosting serves `dist/client` with a fallback to `index.html`. The production build creates this shell automatically.
 
 ## Styling
 
-The app imports CSS Modules directly. Tailwind utilities are available without Preflight so the original browser defaults remain intact. Each component has one CSS Module. Edit the CSS file directly. Fonts and main section images are local. Some project and biography images still use remote URLs.
+The app imports CSS Modules directly. Tailwind utilities are available without Preflight so the original browser defaults remain intact. Shared colors, fonts, spacing, image dimensions and transition timing live in `src/styles/tokens.css`. Use Tailwind utilities for layout and CSS Modules for component-specific states and animations. The Projects and About previews share `SectionPreview`. Its image must remain mounted during navigation so the browser can animate both directions.
+
+Use the shared `ActionButton`, `ActionLink`, `TextField` and `Dialog` components in `src/components/ui`. UI SDK handles form labels and modal interactions. Fonts and main section images are local. Some project and biography images still use remote URLs.
 
 ## Code organization
 

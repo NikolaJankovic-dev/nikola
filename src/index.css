@@ -4,6 +4,7 @@
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
+@import "./styles/tokens.css";
 
 body {
   margin: 0;
@@ -20,13 +21,8 @@ code {
 
 @layer components {
   .action {
-    @apply inline-block cursor-pointer rounded border-0 bg-[#1976d2] px-4 py-1.5 text-sm font-medium uppercase text-white shadow-md hover:bg-[#1565c0];
-    font-family: Roboto, sans-serif;
+    @apply inline-block cursor-pointer rounded border-0 px-4 py-1.5 font-control text-sm font-medium uppercase text-white no-underline shadow-md;
     line-height: 1.75;
     letter-spacing: 0.02857em;
   }
-}
-
-body.ReactModal__Body--open {
-  overflow: hidden;
 }

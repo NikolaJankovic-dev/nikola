@@ -3,7 +3,7 @@
   height: 100vh;
   width: 100%;
   left: 0vw;
-  color: aliceblue;
+  color: var(--color-foreground);
   -webkit-box-orient: horizontal;
   -webkit-box-direction: normal;
   -ms-flex-direction: row;
@@ -17,8 +17,8 @@
 }
 
 .phase2 h1 {
-  font-size: 4.5em;
-  font-family: "Days One", sans-serif;
+  font-size: var(--text-hero);
+  font-family: var(--font-display);
   font-weight: 400;
   margin: 0;
   -webkit-margin-before: 0;
@@ -31,46 +31,21 @@
   position: absolute;
   top: 0vh;
   padding-top: 35vh;
-  padding-left: 10vw;
+  padding-left: var(--spacing-gutter);
   z-index: 10;
-}
-
-.phase2contactive {
-  position: absolute;
-  padding-top: 40vh;
-  padding-left: 10vw;
-  z-index: 1;
-}
-
-@-webkit-keyframes active {
-  from {
-    left: -100%;
-  }
-  to {
-    left: 0;
-  }
-}
-
-@keyframes active {
-  from {
-    left: -100%;
-  }
-  to {
-    left: 0;
-  }
 }
 
 .imageDiv {
   position: absolute;
-  top: 12vh;
-  right: 8vw;
-  width: 53vw;
-  height: 76vh;
+  top: var(--hero-top);
+  right: var(--hero-right);
+  width: var(--hero-width);
+  height: var(--hero-height);
   background-position: center;
   background-repeat: no-repeat;
   background-size: contain;
-  -webkit-transition: all ease 1s;
-  transition: all ease 1s;
+  -webkit-transition: all var(--section-transition);
+  transition: all var(--section-transition);
 }
 
 @media screen and (max-width: 950px) {
@@ -78,7 +53,7 @@
     padding-top: 70vh;
   }
   .phase2cont h1 {
-    font-size: 32px;
+    font-size: var(--text-hero-compact);
     position: relative;
   }
   .phase2cont h1::after {
