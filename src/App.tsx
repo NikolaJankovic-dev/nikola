@@ -62,7 +62,7 @@ export default function App() {
             <Phase3 page={detail === 3} />
           </div>
           <div inert={phase !== 4}>
-            <Phase4 page={false} />
+            <Phase4 />
           </div>
         </div>
       </div>

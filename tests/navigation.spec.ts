@@ -9,9 +9,7 @@ test.beforeEach(async ({ page }) => {
   await page.route("**/*", (route) => {
     const url = new URL(route.request().url());
     if (url.hostname !== "portfolio.test") return route.abort();
-    const path = route.request().isNavigationRequest()
-      ? "index.html"
-      : url.pathname;
+    const path = route.request().isNavigationRequest() ? "index.html" : url.pathname;
     return route.fulfill({ path: join("dist/client", path) });
   });
 });
@@ -25,9 +23,12 @@ for (const mobile of [false, true]) {
     const home = page.locator("[data-phase]");
     await expect(home).toHaveAttribute("data-phase", "1");
     await expect
-      .poll(() => page.locator("canvas").evaluate((el) => (el as HTMLCanvasElement).width), {
-        timeout: 20000,
-      })
+      .poll(
+        () => page.locator("canvas").evaluate((el) => (el as HTMLCanvasElement).width),
+        {
+          timeout: 20000,
+        },
+      )
       .toBeGreaterThan(300);
     async function next(phase: number) {
       if (mobile) {
@@ -100,3 +101,14 @@ for (const mobile of [false, true]) {
   });
 }
 
+test("a direct project visit opens and closes the setup dialog", async ({ page }) => {
+  await page.goto("/projects");
+  await expect(page.locator("[data-phase]")).toHaveAttribute("data-phase", "2");
+  await page.getByText("Job-Book", { exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Job-Book setup" });
+  await expect(dialog).toBeVisible();
+  await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
+});

@@ -1,52 +1,28 @@
 .home {
   position: relative;
   height: 100vh;
+  overflow: hidden;
 }
-
-.one {
-  position: fixed;
-  width: 100%;
-  top: 0;
-  -webkit-transition: all ease 1s;
-  transition: all ease 1s;
-}
-
+.one,
 .two,
-.twoFromPage {
-  position: fixed;
-  width: 100%;
-  top: -100vh;
-}
-
-.two {
-  -webkit-transition: all ease 1s;
-  transition: all ease 1s;
-}
-
 .three,
-.threeFromPage {
-  position: fixed;
-  width: 100%;
-  top: -200vh;
-}
-
-.three {
-  -webkit-transition: all ease 1s;
-  transition: all ease 1s;
-}
-
 .four {
   position: fixed;
   width: 100%;
+  transition: top 1s ease;
+}
+.one {
+  top: 0;
+}
+.two {
+  top: -100vh;
+}
+.three {
+  top: -200vh;
+}
+.four {
   top: -300vh;
-  -webkit-transition: all ease 1s;
-  transition: all ease 1s;
 }
-/*# sourceMappingURL=Home.module.css.map */
-.home {
-  overflow: hidden;
-}
-
 .detail {
   position: absolute;
   width: 100%;

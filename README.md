@@ -14,7 +14,7 @@ pnpm dev
 ## Verification
 
 ```sh
-pnpm typecheck
+pnpm check
 pnpm build
 pnpm exec playwright install chromium
 pnpm test
@@ -26,4 +26,12 @@ Firebase Hosting serves `dist/client` with a fallback to `index.html`. The produ
 
 ## Styling
 
-The app imports CSS Modules directly. Tailwind utilities are available without Preflight so the original browser defaults remain intact. Legacy SCSS files are not compiled by Vite. Fonts and main section images are local. Some project and biography images still use remote URLs.
+The app imports CSS Modules directly. Tailwind utilities are available without Preflight so the original browser defaults remain intact. Each component has one CSS Module. Edit the CSS file directly. Fonts and main section images are local. Some project and biography images still use remote URLs.
+
+## Code organization
+
+- `src/routes` contains TanStack file routes. The router generates `src/routeTree.gen.ts`.
+- `src/components` contains the persistent layout, navigation, home sections and contact form.
+- `src/features` groups project and biography components with their local styles.
+
+Use pnpm 12.18.0 as specified in the package manifest. Run `pnpm format` to format files and `pnpm check` for strict TypeScript, ESLint and Prettier checks.

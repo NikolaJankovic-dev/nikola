@@ -1,0 +1,8 @@
+dist/
+.tanstack/
+test-results/
+playwright-report/
+src/routeTree.gen.ts
+pnpm-lock.yaml
+.firebase/
+public/

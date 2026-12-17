@@ -1,5 +1,4 @@
-.phase2,
-.phase5 {
+.phase2 {
   position: relative;
   height: 100vh;
   width: 100%;
@@ -7,26 +6,25 @@
   color: aliceblue;
   -webkit-box-orient: horizontal;
   -webkit-box-direction: normal;
-      -ms-flex-direction: row;
-          flex-direction: row;
+  -ms-flex-direction: row;
+  flex-direction: row;
   -webkit-box-pack: center;
-      -ms-flex-pack: center;
-          justify-content: center;
+  -ms-flex-pack: center;
+  justify-content: center;
   gap: 70px;
   overflow: hidden;
   top: 0vh;
 }
 
-.phase2 h1,
-.phase5 h1 {
+.phase2 h1 {
   font-size: 4.5em;
   font-family: "Days One", sans-serif;
   font-weight: 400;
   margin: 0;
   -webkit-margin-before: 0;
-          margin-block-start: 0;
+  margin-block-start: 0;
   -webkit-margin-after: 0;
-          margin-block-end: 0;
+  margin-block-end: 0;
 }
 
 .phase2cont {
@@ -110,4 +108,3 @@
     width: 100%;
   }
 }
-/*# sourceMappingURL=Phase1.module.css.map */
