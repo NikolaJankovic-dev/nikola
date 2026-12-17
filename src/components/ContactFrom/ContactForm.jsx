@@ -1,4 +1,7 @@
-import { Button, TextField } from "@mui/material";
+import { Button } from "@ui-sdk/react/button";
+import { Field, FieldLabel } from "@ui-sdk/react/field";
+import { Input } from "@ui-sdk/react/input";
+import { Textarea } from "@ui-sdk/react/textarea";
 import React, { useState, useRef } from "react";
 import Modal from "react-modal";
 import style from "./ContactForm.module.css";
@@ -13,21 +16,22 @@ const ContactForm = () => {
   const sendEmail = (e) => {
     e.preventDefault();
 
+    setStatus("Sending...");
+    openModal();
     emailjs
       .sendForm(
         "service_r30wdqf",
         "template_49s5kmp",
         form.current,
-        "user_nOYVsuehfChhCO58SJ0gB"
+        "user_nOYVsuehfChhCO58SJ0gB",
       )
       .then(
-        (result) => {
+        () => {
           setStatus("Message sent!");
         },
         (error) => {
-          setStatus(error.text);
+          setStatus(error.text || "Message could not be sent.");
         },
-        openModal()
       );
   };
   const openModal = () => {
@@ -40,84 +44,51 @@ const ContactForm = () => {
     window.document.body.style.overflowY = "visible";
   };
 
-  const label = style.label;
   return (
-    <div>
-      <form className={style.form} ref={form} onSubmit={sendEmail}>
-        <div className={style.formCont}>
-          <h4>LET'S TALK!</h4>
-          <p>
-            I will get back to you within one to two days through email. Also
-            please don't forget to check your spam account just in case!
-          </p>
-          <div>
-            {" "}
-            <TextField
-              label="Name"
-              name="from_name"
-              required
-              id="name"
-              variant="standard"
-              className={style.inputs}
-              sx={{
-                width: "100%",
-                input: { color: "#F0F8FF" },
-                label: { color: "#F0F8FF" },
-                ":hover": { label: { color: "white" } },
-                ":focus-within": { label: { color: "white" } },
-              }}
-            />
-          </div>
-          <div>
-            <TextField
-              label="E-mail"
-              name="from_email"
-              required
-              id="name"
-              variant="standard"
-              className={style.inputs}
-              sx={{
-                width: "100%",
-                input: { color: "#F0F8FF" },
-                label: { color: "#F0F8FF" },
-                ":hover": { label: { color: "white" } },
-                ":focus-within": { label: { color: "white" } },
-              }}
-            />
-          </div>
-          <div>
-            <TextField
-              multiline
-              label="Message"
-              id="message"
-              required
-              name="message"
-              variant="standard"
-              minRows={2}
-              maxRows={4}
-              className={style.inputs}
-              sx={{
-                width: "100%",
-                input: { color: "#F0F8FF" },
-                label: { color: "#F0F8FF" },
-                ":hover": { label: { color: "white" } },
-                ":focus-within": { label: { color: "white" } },
-              }}
-            />
-            <div>
-              <Button type="submit" variant="contained" className={style.send}>
-                SEND REQUEST
-              </Button>
-            </div>
-            <ModalMail
-              closeModal={closeModal}
-              modalIsOpen={modalIsOpen}
-              message={status}
-            />
-          </div>
-        </div>
-      </form>
-    </div>
+    <form className={style.form} ref={form} onSubmit={sendEmail}>
+      <div className={style.formCont}>
+        <h4>LET'S TALK!</h4>
+        <p>
+          I will get back to you within one to two days through email. Also
+          please don't forget to check your spam account just in case!
+        </p>
+        {[
+          ["from_name", "Name", "text"],
+          ["from_email", "E-mail", "email"],
+          ["message", "Message", "textarea"],
+        ].map(([name, label, type]) => (
+          <Field key={name} className="relative block pt-4 text-[#f0f8ff]">
+            {type === "textarea" ? (
+              <Textarea
+                name={name}
+                required
+                autoResize
+                rows={2}
+                placeholder=" "
+                className={style.control}
+              />
+            ) : (
+              <Input
+                name={name}
+                type={type}
+                required
+                placeholder=" "
+                className={style.control}
+              />
+            )}
+            <FieldLabel className={style.label}>{label} *</FieldLabel>
+          </Field>
+        ))}
+        <Button type="submit" className="action">
+          SEND REQUEST
+        </Button>
+        <ModalMail
+          closeModal={closeModal}
+          modalIsOpen={modalIsOpen}
+          message={status}
+        />
+      </div>
+    </form>
   );
 };
 

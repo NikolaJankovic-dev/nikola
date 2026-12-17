@@ -28,7 +28,7 @@ function DeathStar({ ...props }) {
   );
 }
 
-const Phase1 = ({ phase, setPhase, page, setPage }) => {
+const Phase1 = ({ active }) => {
   return (
     <div>
       <div className={style.phase2}>
@@ -39,11 +39,12 @@ const Phase1 = ({ phase, setPhase, page, setPage }) => {
           <p>Frontend Developer</p>
         </div>
         <div className={style.imageDiv}>
-          <Canvas>
+          <Canvas frameloop={active ? "always" : "never"}>
             <pointLight
               color="#9cc8ee"
               position={[55, 50, 1]}
-              intensity={0.8}
+              decay={0}
+              intensity={0.8 * Math.PI}
             />
 
             <Suspense fallback={null}>

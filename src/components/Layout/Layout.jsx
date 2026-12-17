@@ -5,14 +5,12 @@ const Layout = ({ page }) => {
   const [posX, setPosX] = useState(0);
   const [posY, setPosY] = useState(0);
   useLayoutEffect(() => {
-    window.document.addEventListener("mousemove", function (e) {
-      setPosX(e.clientX / 50);
-      setPosY(e.clientY / 50);
-    });
-    return window.document.removeEventListener("mousemove", function (e) {
-      setPosX(e.clientX / 50);
-      setPosY(e.clientY / 50);
-    });
+    const move = (e) => {
+      setPosX(e.clientX / 50)
+      setPosY(e.clientY / 50)
+    }
+    document.addEventListener("mousemove", move)
+    return () => document.removeEventListener("mousemove", move)
   }, []);
   return (
     <div className={style.layout}>
@@ -26,7 +24,7 @@ const Layout = ({ page }) => {
           top: "-0vh",
           transform: `translateX(${-posX + 200}px) translateY(${-posY}px)`,
           transformStyle: "preserve-3d",
-          backgroundImage: "url(https://i.imgur.com/6B0tcn6.png)",
+          backgroundImage: "url(/lights.png)",
           backgroundRepeat: "no-repeat",
           backgroundSize: "contain",
           backgroundPosition: "center",

@@ -20,18 +20,6 @@
   margin-bottom: 0.7vh;
 }
 
-.inputs div:before,
-.inputs div:hover,
-.inputs:hover div:before,
-.inputs:hover div:hover {
-  border-color: #f0f8ff;
-}
-
-.inputs div:before:hover,
-.inputs:hover div:before:hover {
-  border-color: aqua;
-}
-
 @media screen and (max-width: 950px) {
   .form {
     width: 90%;
@@ -49,4 +37,37 @@
     margin-bottom: 0;
   }
 }
-/*# sourceMappingURL=ContactForm.module.css.map */
+
+.control {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  background: transparent;
+  color: inherit;
+  font: 16px/23px Roboto, sans-serif;
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 1px solid aliceblue;
+  resize: none;
+}
+.control:focus { outline: none; box-shadow: 0 2px #1976d2; }
+.label {
+  position: absolute;
+  left: 0;
+  top: 20px;
+  font: 16px/23px Roboto, sans-serif;
+  transform-origin: top left;
+  transition: transform 200ms;
+}
+.control:focus + .label, .control:not(:placeholder-shown) + .label {
+  transform: translateY(-20px) scale(.75);
+}
+
+textarea.control {
+  min-height: 55px;
+  max-height: 101px;
+}
+@media (min-width: 951px) {
+  .formCont > div:has(input) { margin-bottom: 2.1vh; }
+  .formCont > div:has(textarea) { margin-bottom: 1.4vh; }
+}

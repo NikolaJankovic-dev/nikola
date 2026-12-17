@@ -4,7 +4,7 @@ import LightSaber from "./LightSaber/LightSaber";
 import ContactForm from '../ContactFrom/ContactForm';
 
 
-const Phase4 = ({phase, setPhase, page, setPage}) => {
+const Phase4 = ({ page }) => {
   return (
     <div>
     <div className={!page ? style.phase2 : style.phase5}>

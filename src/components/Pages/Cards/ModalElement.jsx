@@ -1,7 +1,7 @@
+import { Button } from "@ui-sdk/react/button";
 import React from "react";
 import Modal from "react-modal";
 import style from "./ModalElement.module.css";
-import { Button } from "@mui/material";
 
 const ModalElement = (props) => {
   return (
@@ -23,23 +23,26 @@ const ModalElement = (props) => {
           username - dev@dev.com <br /> password - developer.
         </div>
 
-        
         <div className={style.buttons}>
           <a
+            className={`action ${style.downloadbtn}`}
             href="https://www.dropbox.com/s/ikerwc6edzu5aa3/interviews-reports-api-mock.zip?dl=0"
             target="_blank"
-            
           >
-            <Button variant="contained" className={style.downloadbtn}>Download</Button>
+            Download
           </a>{" "}
           <a
+            className="action"
             href="https://job-book.vercel.app/"
             target="_blank"
             style={{ textDecoration: "none" }}
           >
-            <Button variant="contained">Visit</Button>
+            Visit
           </a>
-          <Button variant="contained" className={style.cancel} onClick={props.closeModal}>
+          <Button
+            className={`action ${style.cancel}`}
+            onClick={props.closeModal}
+          >
             Cancel
           </Button>
         </div>

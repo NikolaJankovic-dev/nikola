@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import style from "./Cards.module.css";
-import { Button, TextField } from "@mui/material";
 import Modal from "react-modal";
 import ModalElement from "./ModalElement";
 

@@ -1,9 +1,9 @@
-import React, { useEffect, useLayoutEffect } from "react";
+import { useEffect, useState } from "react";
 import style from "./Navbar.module.css";
-import styles from "../../App.module.css";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+
+import { useNavigate } from "@tanstack/react-router";
 import { BsArrowLeft } from "react-icons/bs";
-import { useState } from "react";
+
 import UseAnimations from "react-useanimations";
 import github from "react-useanimations/lib/github";
 import linkedin from "react-useanimations/lib/linkedin";
@@ -11,36 +11,27 @@ import archive from "react-useanimations/lib/archive";
 
 import Menu from "./Menu";
 
-const Navbar = ({ page, setPhase, setFromPage }) => {
+const Navbar = ({ page, setPhase }) => {
   const navigate = useNavigate();
   const [color, setColor] = useState(style.navbar);
   const [menuUp, setMenuUp] = useState(true);
-  let distance = window.scrollY + 500;
+  useEffect(() => {
+    const onScroll = () =>
+      setColor(
+        menuUp && window.scrollY > window.innerHeight
+          ? style.navbarDown
+          : style.navbar,
+      );
+    onScroll();
+    document.addEventListener("scroll", onScroll);
+    return () => document.removeEventListener("scroll", onScroll);
+  }, [menuUp, page]);
+
   const scrollUp = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
-
-    const timer = setTimeout(() => {
-      navigate(-1);
-    }, distance);
+    const distance = window.scrollY + 500;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    setTimeout(() => navigate({ to: "/" }), distance);
   };
-  useLayoutEffect(() => {
-    if (!menuUp) {
-      setColor(style.navbar);
-    }
-  });
-
-  useLayoutEffect(() => {
-    window.document.addEventListener("scroll", function () {
-      if (window.scrollY > window.innerHeight) {
-        setColor(style.navbarDown);
-      } else {
-        setColor(style.navbar);
-      }
-    });
-  }, [window.scrollY]);
   return (
     <div>
       <div className={color}>
@@ -108,12 +99,7 @@ const Navbar = ({ page, setPhase, setFromPage }) => {
           onClick={scrollUp}
         />
       </div>
-      <Menu
-        menuUp={menuUp}
-        setMenuUp={setMenuUp}
-        setPhase={setPhase}
-        setFromPage={setFromPage}
-      />
+      <Menu menuUp={menuUp} setMenuUp={setMenuUp} setPhase={setPhase} />
     </div>
   );
 };

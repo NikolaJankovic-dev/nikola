@@ -1,36 +1,24 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
 import style from './Aside.module.css'
 
-const Aside = ({page, phase, setPhase, setFromPage}) => {
-  const navigate = useNavigate()
-  const scrollUp = () => {
-    
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth"
-    })
-    const timer = setTimeout(()=>{
-      navigate(-1)
-    },1000)      
-  }
+const Aside = ({page, phase, setPhase}) => {
   return <div>
       <aside className={!page ? style.aside : style.asidePage}>
         <span
           className={phase === 1 ? style.spanactive : style.spanpassive}
-          onClick={() => {setPhase(1); setFromPage(false)}}
+          onClick={() => {setPhase(1)}}
         ></span>
         <span
           className={phase === 2 ? style.spanactive : style.spanpassive}
-          onClick={() => {setPhase(2); setFromPage(false)}}
+          onClick={() => {setPhase(2)}}
         ></span>
         <span
           className={phase === 3 ? style.spanactive : style.spanpassive}
-          onClick={() => {setPhase(3); setFromPage(false)}}
+          onClick={() => {setPhase(3)}}
         ></span>
         <span
           className={phase === 4 ? style.spanactive : style.spanpassive}
-          onClick={() => {setPhase(4); setFromPage(false)}}
+          onClick={() => {setPhase(4)}}
         ></span>
       </aside>
   </div>;

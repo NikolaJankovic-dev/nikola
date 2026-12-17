@@ -1,16 +1,16 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@tanstack/react-router";
 import style from "./Menu.module.css";
 import UseAnimations from "react-useanimations";
 import github from "react-useanimations/lib/github";
 import linkedin from "react-useanimations/lib/linkedin";
 import mail from "react-useanimations/lib/mail";
 
-const Menu = ({ menuUp, setMenuUp, setPhase, setFromPage }) => {
+const Menu = ({ menuUp, setMenuUp, setPhase }) => {
   const handleHome = () => {
     setMenuUp(true);
     setPhase(1);
-    setFromPage(false);
+
   };
   const handleProjects = () => {
     setMenuUp(true);

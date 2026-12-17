@@ -1,10 +1,10 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@tanstack/react-router";
 import style from "./Phase3.module.css";
 import LightSaber from "./LightSaber/LightSaber";
 
 
-const Phase3 = ({ phase, setPhase, page, setPage }) => {
+const Phase3 = ({ page }) => {
   return (
     <div>
     <div className={style.phase2}>
