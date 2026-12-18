@@ -4,6 +4,9 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
+  optimizeDeps: {
+    include: ["three", "three/addons/loaders/GLTFLoader.js", "@react-three/fiber"],
+  },
   plugins: [
     tailwindcss(),
     tanstackStart({

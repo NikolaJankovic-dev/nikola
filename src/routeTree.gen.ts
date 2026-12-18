@@ -12,6 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutmeRouteImport } from './routes/aboutme'
 import { Route as ProjectsRouteImport } from './routes/projects'
+import { Route as ProjectsAutokonektRouteImport } from './routes/projects_.autokonekt'
+import { Route as ProjectsPhotofunRouteImport } from './routes/projects_.photofun'
+import { Route as ProjectsShadulerRouteImport } from './routes/projects_.shaduler'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +31,81 @@ const ProjectsRoute = ProjectsRouteImport.update({
   path: '/projects',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProjectsAutokonektRoute = ProjectsAutokonektRouteImport.update({
+  id: '/projects_/autokonekt',
+  path: '/projects/autokonekt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsPhotofunRoute = ProjectsPhotofunRouteImport.update({
+  id: '/projects_/photofun',
+  path: '/projects/photofun',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsShadulerRoute = ProjectsShadulerRouteImport.update({
+  id: '/projects_/shaduler',
+  path: '/projects/shaduler',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/aboutme': typeof AboutmeRoute
   '/projects': typeof ProjectsRoute
+  '/projects/autokonekt': typeof ProjectsAutokonektRoute
+  '/projects/photofun': typeof ProjectsPhotofunRoute
+  '/projects/shaduler': typeof ProjectsShadulerRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/aboutme': typeof AboutmeRoute
   '/projects': typeof ProjectsRoute
+  '/projects/autokonekt': typeof ProjectsAutokonektRoute
+  '/projects/photofun': typeof ProjectsPhotofunRoute
+  '/projects/shaduler': typeof ProjectsShadulerRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/aboutme': typeof AboutmeRoute
   '/projects': typeof ProjectsRoute
+  '/projects_/autokonekt': typeof ProjectsAutokonektRoute
+  '/projects_/photofun': typeof ProjectsPhotofunRoute
+  '/projects_/shaduler': typeof ProjectsShadulerRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/aboutme' | '/projects'
+  fullPaths:
+    | '/'
+    | '/aboutme'
+    | '/projects'
+    | '/projects/autokonekt'
+    | '/projects/photofun'
+    | '/projects/shaduler'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/aboutme' | '/projects'
-  id: '__root__' | '/' | '/aboutme' | '/projects'
+  to:
+    | '/'
+    | '/aboutme'
+    | '/projects'
+    | '/projects/autokonekt'
+    | '/projects/photofun'
+    | '/projects/shaduler'
+  id:
+    | '__root__'
+    | '/'
+    | '/aboutme'
+    | '/projects'
+    | '/projects_/autokonekt'
+    | '/projects_/photofun'
+    | '/projects_/shaduler'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutmeRoute: typeof AboutmeRoute
   ProjectsRoute: typeof ProjectsRoute
+  ProjectsAutokonektRoute: typeof ProjectsAutokonektRoute
+  ProjectsPhotofunRoute: typeof ProjectsPhotofunRoute
+  ProjectsShadulerRoute: typeof ProjectsShadulerRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +131,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/projects_/autokonekt': {
+      id: '/projects_/autokonekt'
+      path: '/projects/autokonekt'
+      fullPath: '/projects/autokonekt'
+      preLoaderRoute: typeof ProjectsAutokonektRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects_/photofun': {
+      id: '/projects_/photofun'
+      path: '/projects/photofun'
+      fullPath: '/projects/photofun'
+      preLoaderRoute: typeof ProjectsPhotofunRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects_/shaduler': {
+      id: '/projects_/shaduler'
+      path: '/projects/shaduler'
+      fullPath: '/projects/shaduler'
+      preLoaderRoute: typeof ProjectsShadulerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +159,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutmeRoute: AboutmeRoute,
   ProjectsRoute: ProjectsRoute,
+  ProjectsAutokonektRoute: ProjectsAutokonektRoute,
+  ProjectsPhotofunRoute: ProjectsPhotofunRoute,
+  ProjectsShadulerRoute: ProjectsShadulerRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

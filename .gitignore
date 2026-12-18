@@ -27,3 +27,5 @@ yarn-error.log*
 /.tanstack
 /test-results
 /playwright-report
+
+/.vercel

@@ -1,20 +1,93 @@
-import { useLayoutEffect, useState, useRef, type WheelEvent } from "react";
-import { useLocation } from "@tanstack/react-router";
+import { useEffect, useLayoutEffect, useState, useRef, type WheelEvent } from "react";
+import { useMatches, useNavigate } from "@tanstack/react-router";
 import { useSwipeable } from "react-swipeable";
 
+const step = (delta: number) => (current: number) =>
+  Math.max(1, Math.min(4, current + delta));
+
 export function useSectionNavigation() {
-  const path = useLocation({ select: (location) => location.pathname });
+  const navigate = useNavigate();
+  const pendingHome = useRef<number | null>(null);
+  const scroll = useRef<AbortController | null>(null);
+  const path = useMatches({ select: (matches) => matches[matches.length - 1].pathname });
   const detail = path === "/projects" ? 2 : path === "/aboutme" ? 3 : null;
   const [selected, setPhase] = useState<number>(detail ?? 1);
   const [menuOpen, setMenuOpen] = useState(false);
   useLayoutEffect(() => {
-    if (detail) setPhase(detail);
+    if (detail) {
+      pendingHome.current = null;
+      setPhase(detail);
+    }
     window.scrollTo(0, 0);
+    return () => scroll.current?.abort();
   }, [detail]);
 
+  function returnToPortfolio(target: "preview" | "home") {
+    scroll.current?.abort();
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function leave() {
+      if (target === "home") {
+        if (reduced) setPhase(1);
+        else pendingHome.current = detail;
+      }
+      void navigate({ to: "/" });
+    }
+    if (window.scrollY < 1 || reduced) return leave();
+    const controller = new AbortController();
+    scroll.current = controller;
+    document.addEventListener(
+      "scroll",
+      () => {
+        if (window.scrollY < 1) {
+          controller.abort();
+          leave();
+        }
+      },
+      { signal: controller.signal },
+    );
+    document.addEventListener("scrollend", () => controller.abort(), {
+      once: true,
+      signal: controller.signal,
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function finishZoomOut(index: number) {
+    if (pendingHome.current !== index) return;
+    pendingHome.current = null;
+    if (!detail && selected === index && !menuOpen) setPhase(1);
+  }
+
+  useEffect(() => {
+    if (detail || menuOpen) return;
+    function onKey(event: KeyboardEvent) {
+      if (
+        event.defaultPrevented ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        document.querySelector("[data-portfolio-dialog]")
+      )
+        return;
+      if (
+        event.target instanceof HTMLElement &&
+        (event.target.isContentEditable || event.target.closest("input,textarea,select"))
+      )
+        return;
+      if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+      event.preventDefault();
+      if (event.repeat) return;
+      if (event.key === "Home") setPhase(1);
+      else if (event.key === "End") setPhase(4);
+      else setPhase(step(event.key === "ArrowDown" ? 1 : -1));
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [detail, menuOpen]);
   function move(delta: number) {
     if (!detail && !menuOpen && !document.querySelector("[data-portfolio-dialog]")) {
-      setPhase((current) => Math.max(1, Math.min(4, current + delta)));
+      setPhase(step(delta));
     }
   }
   function canScroll(target: EventTarget) {
@@ -43,6 +116,8 @@ export function useSectionNavigation() {
     onSwipedUp: () => move(1),
   });
   return {
+    returnToPortfolio,
+    finishZoomOut,
     phase: detail ?? selected,
     setPhase,
     page: detail !== null,

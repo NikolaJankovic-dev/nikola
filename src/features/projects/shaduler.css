@@ -1,0 +1,79 @@
+﻿.shaduler-stage {
+  --lift: 0;
+  isolation: isolate;
+  background: radial-gradient(ellipse, #483b9a66, transparent 70%);
+}
+/* Resizing the time grid must not move the scroll-driven camera. */
+html:has(.shaduler-stage) {
+  overflow-anchor: none;
+}
+.shaduler-stage::before {
+  content: "";
+  position: absolute;
+  inset: -30% -22%;
+  z-index: -1;
+  background: radial-gradient(ellipse, #553dcc70, transparent 68%);
+  opacity: calc(1 - var(--lift));
+  pointer-events: none;
+}
+.shaduler-stage > div {
+  background-color: rgb(13 13 24 / calc(1 - var(--lift))) !important;
+  border-color: rgb(255 255 255 / calc(0.15 * (1 - var(--lift))));
+  /* Soften the grid edges without clipping the glow outside the calendar. */
+  mask-image: radial-gradient(
+    ellipse at center,
+    black calc(105% - 55% * var(--lift)),
+    transparent calc(155% - 55% * var(--lift))
+  );
+}
+.shaduler-stage > div > :not([data-slot]),
+.shaduler-stage [data-slot="shaduler-columns-header"],
+.shaduler-stage [data-slot="shaduler-time-column"] {
+  opacity: calc(1 - var(--lift));
+}
+.shaduler-stage [data-slot="shaduler"] {
+  border-color: transparent;
+}
+.shaduler-stage [data-slot="shaduler-grid"]::after {
+  content: "";
+  position: absolute;
+  left: 62px;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  pointer-events: none;
+  background: #ff892e;
+  box-shadow: 0 0 9px #ff892e;
+  opacity: var(--lift);
+  z-index: 12;
+}
+.shaduler-stage [data-slot="shaduler-task"] {
+  overflow: visible;
+  transform: translateY(calc(-26px * var(--lift)));
+}
+.shaduler-stage [data-slot="shaduler-task"] > span {
+  width: 100%;
+  box-sizing: border-box;
+  background-image: linear-gradient(
+    130deg,
+    rgb(162 140 255 / calc(var(--lift) * 0.85)),
+    transparent
+  );
+  box-shadow:
+    0 0 0 1px rgb(220 212 255 / calc(0.5 * var(--lift))),
+    0 calc(6px * var(--lift)) #382b76,
+    0 calc(28px * var(--lift)) calc(40px * var(--lift))
+      rgb(2 0 22 / calc(0.7 * var(--lift)));
+}
+.shaduler-stage [data-slot="shaduler-task"]:nth-child(3) {
+  transform: translateY(calc(-54px * var(--lift)));
+}
+.shaduler-stage [data-slot="shaduler-cell"] button {
+  border-left: 1px solid #ffffff16;
+  border-right: 0;
+}
+.shaduler-stage [data-slot="shaduler-time-column"],
+.shaduler-stage [data-slot="shaduler-corner"],
+.shaduler-stage [data-slot="shaduler-columns-header"] {
+  background: #10101d !important;
+}

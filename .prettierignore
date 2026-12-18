@@ -6,3 +6,5 @@ src/routeTree.gen.ts
 pnpm-lock.yaml
 .firebase/
 public/
+
+.vercel/

@@ -2,10 +2,9 @@
 @custom-variant phone (@media (max-width: 550px));
 
 @theme static {
+  --font-portfolio: "Manrope Variable", sans-serif;
   --color-solar: #ff852e;
   --ease-section: cubic-bezier(0.25, 0.1, 0.25, 1);
-  --font-about: "Oxanium", sans-serif;
-  --font-project: "Staatliches", cursive;
   --color-ink: #072142;
   --color-muted: #828c96;
   --color-accent: #ff4d5a;
@@ -14,15 +13,8 @@
     2px 0 0 #4074b5, 0 2px 0 #4074b5, -2px 0 0 #4074b5, 0 -2px 0 #4074b5;
   --color-space: #040d16;
   --color-foreground: #f0f8ff;
-  --color-action: #1976d2;
-  --color-action-hover: #1565c0;
-  --color-confirm: #46ac46;
-  --color-confirm-hover: #029602;
-  --color-cancel: #ff4343;
-  --color-cancel-hover: #ca3737;
   --color-panel: #fefefe;
   --color-scrim: rgb(0 0 0 / 79.5%);
-  --font-control: Roboto, sans-serif;
   --spacing-panel: 40px;
   --spacing-control: 20px;
   --radius-panel: 10px;

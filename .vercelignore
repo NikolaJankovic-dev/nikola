@@ -1,0 +1,6 @@
+.env*
+.firebase/
+.tanstack/
+dist/
+test-results/
+playwright-report/

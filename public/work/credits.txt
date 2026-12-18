@@ -1,0 +1,19 @@
+MacBook Pro M3 16-inch 2024 by jackbaeten
+https://sketchfab.com/3d-models/macbook-pro-m3-16-inch-2024-8e34fc2b303144f78490007d91ff57c4
+
+Space Black materials, hinge rig, separate screen and mesh compression by William Laverty
+https://github.com/william-laverty/rigged-macbook-3d
+
+The model is licensed under Creative Commons Attribution 4.0 International.
+https://creativecommons.org/licenses/by/4.0/
+
+Portfolio adaptation by Nikola Jankovic includes the AutoKonekt display, lighting and scroll animation.
+
+Apple iPhone 15 Pro Max Black by polyman
+https://sketchfab.com/3d-models/apple-iphone-15-pro-max-black-df17520841214c1792fb8a44c6783ee7
+Distributed as IPhone 15 Pro by Sketcher
+https://sketchfab.com/3d-models/iphone-15-pro-9e045e469d514fea9dda2ccd161f5fa3
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+Portfolio adaptation by Nikola Jankovic includes reorientation, mesh and texture compression, screen remapping, AutoKonekt content and scroll animation.
