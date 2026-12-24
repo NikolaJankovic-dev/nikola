@@ -35,7 +35,7 @@ export function moveCamera(
   layer.setAttribute("aria-hidden", "true");
   layer.dataset.camera = reverse ? "exit" : "enter";
   layer.style.cssText =
-    "position:fixed;inset:0;z-index:1000;pointer-events:auto;touch-action:none;background:transparent;container-type:inline-size;overflow:hidden;will-change:transform;transform-origin:0 0";
+    "position:fixed;inset:0;z-index:1000;pointer-events:auto;touch-action:none;background:transparent;container-type:inline-size;will-change:transform;transform-origin:0 0";
   const width = document.documentElement.clientWidth,
     height = window.innerHeight;
   const portrait = matchMedia("(orientation: portrait)").matches;
@@ -50,12 +50,15 @@ export function moveCamera(
   overlay.inert = true;
   const panel = document.createElement("div");
   panel.style.cssText =
-    "position:absolute;inset:0;transform-origin:left center;overflow:hidden;background:#0a0e12";
+    "position:absolute;inset:0;transform-origin:left center;overflow:hidden;background:black";
   const glass = document.createElement("div");
   glass.style.cssText = "position:absolute;inset:0;background:" + reflection;
-  panel.append(surface, glass);
+  const content = document.createElement("div");
+  content.style.cssText = "position:absolute;inset:0";
+  content.append(surface, glass);
+  if (image) content.append(overlay);
+  panel.append(content);
   layer.append(panel);
-  if (image) layer.append(overlay);
   if (portrait) glass.hidden = true;
   const originalOverflow = document.documentElement.style.overflow;
   const gutter = document.documentElement.style.scrollbarGutter;
@@ -71,6 +74,7 @@ export function moveCamera(
     if (stopped) return;
     stopped = true;
     for (const animation of animations) animation.cancel();
+    if (filled && !image) layer.replaceChildren(overlay);
     if (filled && image) {
       layer.replaceChildren(surface, overlay);
       surface.style.width = "100%";
@@ -145,14 +149,36 @@ export function moveCamera(
       };
     });
     play(surface, crop);
-    if (!portrait) {
-      play(
-        panel,
-        Array.from({ length: 11 }, (_, i) => ({ transform: projection(1 - i / 10) })),
-      );
-      play(glass, [{ opacity: 1 }, { opacity: 0 }]);
-    }
-    play(panel, [{ borderRadius: "12px" }, { borderRadius: "0px" }]);
+    // Project the bezel with the glass. Let the corners travel past the
+    // viewport while keeping the hero at its exact destination dimensions.
+    const scaleX = width / r.width;
+    const scaleY = height / r.height;
+    panel.style.borderRadius = `${12 * scaleX}px / ${12 * scaleY}px`;
+    const rim = portrait ? "rgb(255 255 255 / 15%)" : "#524c44";
+    panel.style.boxShadow = `0 0 0 ${(portrait ? 1 : 2) * scaleX}px ${rim}`;
+    const frames = crop.map((_, i) => {
+      const t = i / (crop.length - 1);
+      // A third of the corner radius clears the viewport on both axes.
+      const margin = 4 * t ** 6;
+      const x = 1 + (2 * margin) / r.width;
+      const y = 1 + (2 * margin) / r.height;
+      const perspective = portrait ? "" : projection(1 - t);
+      return {
+        panel: {
+          transform: `${perspective} translateX(${-margin * scaleX}px) scale(${x},${y})`,
+        },
+        content: { transform: `scale(${1 / x},${1 / y})` },
+      };
+    });
+    play(
+      panel,
+      frames.map((frame) => frame.panel),
+    );
+    play(
+      content,
+      frames.map((frame) => frame.content),
+    );
+    if (!portrait) play(glass, [{ opacity: 1 }, { opacity: 0 }]);
     // Soften one small copy once. Both images follow the same crop throughout.
     const soft = document.createElement("canvas");
     const ctx = soft.getContext("2d", { alpha: false });
@@ -164,7 +190,7 @@ export function moveCamera(
       soft.style.cssText = surface.style.cssText;
       soft.style.position = "absolute";
       soft.style.top = "0";
-      panel.insertBefore(soft, glass);
+      content.insertBefore(soft, glass);
       play(soft, crop);
       play(soft, [
         { opacity: 0 },

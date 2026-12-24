@@ -7,6 +7,7 @@ import {
   studyPosition,
 } from "./observatory";
 import { useContext, useState, useEffect, useRef } from "react";
+import { useSwipeable } from "react-swipeable";
 import {
   motion,
   useReducedMotion,
@@ -18,19 +19,26 @@ import {
 import { projects } from "./projectsData";
 import ProjectCard from "./cards/ProjectCard";
 
-function useProjectEntrance(onFirstProject: boolean) {
+function useProjectNavigation() {
   const first = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
+  const swipeTo = useRef<(down: boolean) => void>(() => {});
+  const swipe = useSwipeable({
+    delta: 35,
+    onSwipeStart: ({ dir }) => {
+      if (dir === "Up" || dir === "Down") swipeTo.current(dir === "Up");
+    },
+  });
   useEffect(() => {
-    if (!onFirstProject) return;
     let animation: ReturnType<typeof animate<number>> | undefined;
     let movingDown = false;
-    let touchStart: number | undefined;
+    let lastWheel = -Infinity;
+
     function stop() {
       animation?.stop();
       animation = undefined;
     }
-    function transition(down: boolean, event?: WheelEvent) {
+    function transition(down: boolean) {
       if (
         !first.current ||
         document.querySelector("dialog[open], [data-camera], [data-phase][inert]")
@@ -38,21 +46,26 @@ function useProjectEntrance(onFirstProject: boolean) {
         return;
       const start = window.scrollY;
       const entrance = start + first.current.getBoundingClientRect().top;
-      const end = down ? entrance : 0;
-      const remaining = down ? end - start : start;
+      let end = down ? entrance : 0;
+      if (start >= entrance - 1) {
+        const current = projectAt((start * entryEnd) / entrance);
+        const next = current + (down ? 1 : -1);
+        if (next >= projects.length) return;
+        if (next >= 0) end = (studyPosition(next) / entryEnd) * entrance;
+      }
+      const remaining = down ? end - start : start - end;
       if (animation && movingDown !== down) stop();
-      if (remaining <= 1) return;
-      // Let large scroll jumps reach later projects directly.
-      if (down && event && event.deltaY >= remaining && !animation) return;
-      event?.preventDefault();
-      if (animation) return;
+      if (remaining <= 1 || animation) return;
       movingDown = down;
       if (reduced) {
         window.scrollTo(0, end);
         return;
       }
       animation = animate(start, end, {
-        duration: 1.25 * Math.sqrt(Math.min(1, remaining / entrance)),
+        duration:
+          start >= entrance - 1 && end >= entrance
+            ? 0.36
+            : 1.25 * Math.sqrt(Math.min(1, remaining / entrance)),
         ease: [0.36, 0, 0.22, 1],
         onUpdate: (top) => window.scrollTo(0, top),
         onComplete: () => {
@@ -62,39 +75,33 @@ function useProjectEntrance(onFirstProject: boolean) {
     }
     function wheel(event: WheelEvent) {
       if (event.ctrlKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
-      const down = event.deltaY > 0;
-      const distance = down
-        ? window.scrollY
-        : Math.max(0, first.current?.getBoundingClientRect().top ?? 0);
-      if (animation || event.deltaMode !== 0 || distance + Math.abs(event.deltaY) >= 36)
-        transition(down, event);
+      if (document.querySelector("dialog[open]")) return;
+      event.preventDefault();
+      // Match home navigation: momentum events extend the same gesture.
+      const now = performance.now();
+      const idle = now - lastWheel;
+      lastWheel = now;
+      if (idle > 180) transition(event.deltaY > 0);
     }
-    function touch(event: TouchEvent) {
-      stop();
-      touchStart = event.touches.length === 1 ? event.touches[0].clientY : undefined;
-    }
-    function release(event: TouchEvent) {
-      if (touchStart !== undefined) {
-        const delta = touchStart - event.changedTouches[0].clientY;
-        if (Math.abs(delta) >= 36) transition(delta > 0);
-      }
-      touchStart = undefined;
+    swipeTo.current = transition;
+    function interrupt(event: PointerEvent) {
+      if (
+        event.pointerType !== "touch" ||
+        !(event.target instanceof Element && event.target.closest("main"))
+      )
+        stop();
     }
     window.addEventListener("wheel", wheel, { passive: false });
-    window.addEventListener("touchstart", touch, { passive: true });
-    window.addEventListener("touchend", release);
-    window.addEventListener("pointerdown", stop);
+    window.addEventListener("pointerdown", interrupt);
     window.addEventListener("keydown", stop);
     return () => {
       stop();
       window.removeEventListener("wheel", wheel);
-      window.removeEventListener("touchstart", touch);
-      window.removeEventListener("touchend", release);
-      window.removeEventListener("pointerdown", stop);
+      window.removeEventListener("pointerdown", interrupt);
       window.removeEventListener("keydown", stop);
     };
-  }, [reduced, onFirstProject]);
-  return first;
+  }, [reduced]);
+  return { first, swipe };
 }
 
 export default function Projects() {
@@ -115,7 +122,7 @@ export default function Projects() {
     return () => transition.stop();
   }, [progress, target, reduced]);
   const [index, setIndex] = useState(() => Math.round(progress.get()));
-  const first = useProjectEntrance(target === 0 && index === 0);
+  const { first, swipe } = useProjectNavigation();
   useMotionValueEvent(progress, "change", (v) => setIndex(Math.round(v)));
   // Project the frame and console together around a point inside the window.
   const distance = useTransform(
@@ -130,7 +137,8 @@ export default function Projects() {
   const total = String(projects.length).padStart(2, "0");
   return (
     <main
-      className="relative font-portfolio text-white"
+      {...swipe}
+      className="relative touch-pan-x touch-pinch-zoom font-portfolio text-white"
       style={{ marginTop: -stageHeight + "dvh" }}
     >
       <h1 className="sr-only">Selected work</h1>

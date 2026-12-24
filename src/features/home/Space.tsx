@@ -52,9 +52,7 @@ export default function Space({
   position,
   view,
   reveal,
-  drift,
 }: {
-  drift?: MotionValue<number>;
   reveal?: MotionValue<number>;
   position: MotionValue<number>;
   view: Viewpoint;
@@ -65,7 +63,7 @@ export default function Space({
     () => false,
   );
   const horizonX = useTransform(
-    () => -13 + (portrait ? 39 : 16) * (reveal?.get() ?? 0) + (drift?.get() ?? 0) + "vw",
+    () => -13 + (portrait ? 39 : 16) * (reveal?.get() ?? 0) + "vw",
   );
   const reduced = useReducedMotion();
   const pullback = useMotionValue(reveal ? 0.93 : 1);

@@ -112,8 +112,11 @@ export function useSectionNavigation() {
   }
   const swipe = useSwipeable({
     delta: 35,
-    onSwipedDown: ({ event }) => !canScroll(event.target!) && move(-1),
-    onSwipedUp: () => move(1),
+    trackTouch: !detail && !menuOpen,
+    onSwipeStart: ({ dir }) => {
+      if (dir === "Up") move(1);
+      if (dir === "Down") move(-1);
+    },
   });
   return {
     returnToPortfolio,

@@ -439,9 +439,7 @@ test("NJ goes straight home with reduced motion", async ({ page }) => {
   await expect(page.locator("[data-phase]")).toHaveAttribute("data-phase", "1");
 });
 
-test("one wheel step reveals the first project and keeps normal scrolling afterwards", async ({
-  page,
-}) => {
+test("one wheel gesture moves one project in either direction", async ({ page }) => {
   await page.goto("/projects");
   const first = page.locator("#autokonekt");
   await expect(first).toBeAttached();
@@ -450,12 +448,50 @@ test("one wheel step reveals the first project and keeps normal scrolling afterw
     .poll(() => first.evaluate((el) => Math.abs(el.getBoundingClientRect().top)))
     .toBeLessThan(1);
   await expect(page.getByRole("link", { name: "Explore project" })).toBeInViewport();
-  await page.mouse.wheel(0, 120);
-  await expect
-    .poll(() => first.evaluate((el) => el.getBoundingClientRect().top))
-    .toBeLessThan(-50);
+  for (const [delta, id] of [
+    [100, "shaduler"],
+    [100, "photofun"],
+    [-100, "shaduler"],
+    [-100, "autokonekt"],
+  ] as const) {
+    await page.mouse.wheel(0, delta);
+    await expect
+      .poll(() =>
+        page.locator("#" + id).evaluate((el) => Math.abs(el.getBoundingClientRect().top)),
+      )
+      .toBeLessThan(1);
+  }
   await page.mouse.wheel(0, -120);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test("home swipes start before release and move one scene per gesture", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const stage = page.locator("[data-phase]");
+  await expect(stage).toHaveAttribute("data-phase", "1");
+  await expect(page.locator("[data-cabin]")).toHaveCSS(
+    "touch-action",
+    "pan-x pinch-zoom",
+  );
+  const session = await page.context().newCDPSession(page);
+  for (const [direction, from, to] of [
+    [-1, "1", "2"],
+    [1, "2", "1"],
+  ] as const) {
+    for (const offset of [0, 20, 65, 140, 220]) {
+      await session.send("Input.dispatchTouchEvent", {
+        type: offset === 0 ? "touchStart" : "touchMove",
+        touchPoints: [{ x: 190, y: 420 + direction * offset }],
+      });
+      await expect(stage).toHaveAttribute("data-phase", offset < 35 ? from : to);
+    }
+    await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await expect(stage).toHaveAttribute("data-phase", to);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  }
 });
 
 test("a short swipe reveals the first project and returns to the station", async ({
@@ -466,21 +502,42 @@ test("a short swipe reveals the first project and returns to the station", async
   const first = page.locator("#autokonekt");
   await expect(first).toBeAttached();
   const session = await page.context().newCDPSession(page);
-  async function swipe(direction: number) {
-    for (const offset of [0, 30, 70, 110, null]) {
+  await expect(page.getByRole("main")).toHaveCSS("touch-action", "pan-x pinch-zoom");
+  async function swipe(direction: number, destination: string | null) {
+    const start = await page.evaluate(() => window.scrollY);
+    for (const offset of [0, 20, 70, 180, 300]) {
       await session.send("Input.dispatchTouchEvent", {
-        type: offset === 0 ? "touchStart" : offset === null ? "touchEnd" : "touchMove",
-        touchPoints: offset === null ? [] : [{ x: 190, y: 480 + direction * offset }],
+        type: offset === 0 ? "touchStart" : "touchMove",
+        touchPoints: [{ x: 190, y: 420 + direction * offset }],
       });
+      if (offset === 20) expect(await page.evaluate(() => window.scrollY)).toBe(start);
+      if (offset === 70)
+        await expect.poll(() => page.evaluate(() => window.scrollY)).not.toBe(start);
     }
+    await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    if (destination)
+      await expect
+        .poll(() =>
+          page
+            .locator(destination)
+            .evaluate((el) => Math.abs(el.getBoundingClientRect().top)),
+        )
+        .toBeLessThan(1);
+    else await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   }
-  await swipe(-1);
-  await expect
-    .poll(() => first.evaluate((el) => Math.abs(el.getBoundingClientRect().top)))
-    .toBeLessThan(1);
+  await swipe(-1, "#autokonekt");
+  const earthLeft = () =>
+    page.locator("[data-earth]").evaluate((el) => el.getBoundingClientRect().left);
+  const initialLeft = await earthLeft();
   await expect(page.getByRole("link", { name: "Explore project" })).toBeInViewport();
-  await swipe(1);
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await swipe(-1, "#shaduler");
+  await expect(page.getByRole("link", { name: "Open Shaduler" })).toBeInViewport();
+  await swipe(-1, "#photofun");
+  await expect(page.getByRole("link", { name: "Open PhotoFun" })).toBeInViewport();
+  expect(await earthLeft()).toBeCloseTo(initialLeft, 1);
+  await swipe(1, "#shaduler");
+  await swipe(1, "#autokonekt");
+  await swipe(1, null);
 });
 
 test("the console completes each project switch after scrolling stops", async ({
@@ -495,7 +552,7 @@ test("the console completes each project switch after scrolling stops", async ({
   await page.mouse.wheel(0, step);
   await expect(page.getByRole("link", { name: "Open Shaduler" })).toBeInViewport();
   await expect(page.getByRole("link", { name: "Read the docs" })).toBeInViewport();
-  await expect.poll(horizon).toBeLessThan(start);
+  expect(await horizon()).toBeCloseTo(start, 1);
   await page.mouse.wheel(0, -step);
   await expect(page.getByRole("link", { name: "Explore project" })).toBeInViewport();
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
@@ -513,8 +570,17 @@ test("scrolling to the bottom after entering Projects from home reaches PhotoFun
   await expect(page.locator("[data-phase]")).toHaveAttribute("data-phase", "2");
   await page.locator('[data-phase] a[href="/projects"]').click();
   await expect(page.getByRole("article", { name: "AutoKonekt" })).toBeAttached();
-  await page.mouse.wheel(0, 2000);
-  await expect(page.getByRole("article", { name: "PhotoFun" })).toBeAttached();
+  for (const name of ["AutoKonekt", "Shaduler", "PhotoFun"]) {
+    await page.mouse.wheel(0, 2000);
+    await expect
+      .poll(() =>
+        page
+          .locator("#" + name.toLowerCase())
+          .evaluate((el) => Math.abs(el.getBoundingClientRect().top)),
+      )
+      .toBeLessThan(1);
+    await expect(page.getByRole("article", { name })).toBeAttached();
+  }
   await page.mouse.wheel(0, 3000);
   await expect(page.getByRole("button", { name: "Back to top" })).toHaveCount(0);
   await expect

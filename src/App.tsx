@@ -109,7 +109,6 @@ function Portfolio({
   }, [projects, viewportHeight, fromStudy, scrollY, calendar]);
   const travel = useTransform(() => (scrollY.get() * 100) / viewportHeight.get());
   const scrollYProgress = useTransform(travel, [0, entryEnd], [0, 1]);
-  const earthX = useTransform(travel, [150, stageHeight - 105], [0, -4]);
   const reduced = useReducedMotion();
   const reveal = useTransform(scrollYProgress, [0, 0.08, 0.76, 1], [0, 0, 1, 1]);
   const stationX = useTransform(
@@ -147,7 +146,7 @@ function Portfolio({
         <div
           data-cabin=""
           {...swipe}
-          className="sticky top-0 h-dvh overflow-clip bg-black"
+          className={`sticky top-0 h-dvh overflow-clip bg-black ${page ? "" : "touch-pan-x touch-pinch-zoom"}`}
         >
           <div
             className="absolute inset-x-0 top-0 isolate h-dvh"
@@ -158,7 +157,6 @@ function Portfolio({
             <Space
               position={position}
               view={view}
-              drift={projects && !reduced ? earthX : undefined}
               reveal={projects ? reveal : undefined}
             />
             <motion.div
